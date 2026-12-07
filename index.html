@@ -666,15 +666,17 @@ function startSync(){stopSync();unsub=FB.onSnapshot(dref(),snap=>{
   if(snap.metadata.hasPendingWrites)return;const d=snap.data();
   if(d.rev>REV){if(dirty)pushNow();else adopt(d.data,d.rev)}else if(dirty)pushNow();else setSync('on')},
   e=>{if(e&&e.code==='permission-denied'){stopSync();gview='noaccess';gateDraw()}else setSync('off')})}
-function adopt(json,rev){adopting=true;try{const d=JSON.parse(json);S=Object.assign(fresh(),d);if(!Array.isArray(S.ops))S.ops=[];if(!Array.isArray(S.partners))S.partners=[];if(!Array.isArray(S.goals))S.goals=[];S.demoAsked=true;if(S.ops.some(o=>o.demo)){S.ops=[];S.partners=[];S.goals=[];S.cleaned=1}fresh_=false;BASE=json;REV=rev;try{localStorage.setItem('daftar-rev',String(rev));localStorage.setItem('daftar-base',json)}catch(e){}save();render();setSync('on');if(S.cleaned){delete S.cleaned;save();pushNow&&pushNow()}}catch(e){setSync('off')}adopting=false}
+function adopt(json,rev){adopting=true;try{const d=JSON.parse(json);S=Object.assign(fresh(),d);if(!Array.isArray(S.ops))S.ops=[];if(!Array.isArray(S.partners))S.partners=[];if(!Array.isArray(S.goals))S.goals=[];S.demoAsked=true;if(scrub(S))S.cleaned=1;fresh_=false;BASE=json;REV=rev;try{localStorage.setItem('daftar-rev',String(rev));localStorage.setItem('daftar-base',json)}catch(e){}save();render();setSync('on');if(S.cleaned){delete S.cleaned;save();pushNow&&pushNow()}}catch(e){setSync('off')}adopting=false}
 function cloudDirty(){if(adopting||!USER||!FB)return;dirty=true;SYNC='saving';setSync('saving');clearTimeout(pushT);pushT=setTimeout(pushNow,900)}
+const FAKEP=['شريكة 1','شريكة 2','شريك 1','شريك 2'];
+function scrub(d){if((d.ops||[]).some(o=>o.demo)||(d.partners||[]).some(p=>FAKEP.includes(p.name))){d.ops=[];d.partners=[];d.goals=[];return true}return false}
 function merge(b,r,l){const out=JSON.parse(JSON.stringify(r));const bm=new Map((b.ops||[]).map(o=>[o.id,JSON.stringify(o)])),lm=new Map((l.ops||[]).map(o=>[o.id,o]));
  for(const [k,o] of lm){const j=out.ops.findIndex(x=>x.id===k);if(!bm.has(k)){if(j<0)out.ops.push(o)}else if(bm.get(k)!==JSON.stringify(o)){if(j<0)out.ops.push(o);else out.ops[j]=o}}
  for(const k of bm.keys())if(!lm.has(k))out.ops=out.ops.filter(o=>o.id!==k);
  for(const k of Object.keys(l))if(k!=='ops'&&JSON.stringify(l[k])!==JSON.stringify(b[k]))out[k]=l[k];
  out.seq=Math.max(r.seq||1,l.seq||1);return out}
 async function pushNow(){if(!FB||!USER||!USER.emailVerified)return;clearTimeout(pushT);dirty=false;setSync('saving');const mine=JSON.stringify(S);
- try{const ref=dref(),res=await FB.runTransaction(FB.fs,async tx=>{const sn=await tx.get(ref);let rev=0,data=mine;if(sn.exists()){const d=sn.data();rev=d.rev||0;if(rev>REV){let b={};try{b=JSON.parse(BASE||'{}')}catch(e){}data=JSON.stringify(merge(b,JSON.parse(d.data),S))}}
+ try{const ref=dref(),res=await FB.runTransaction(FB.fs,async tx=>{const sn=await tx.get(ref);let rev=0,data=mine;if(sn.exists()){const d=sn.data();rev=d.rev||0;if(rev>REV){let b={};try{b=JSON.parse(BASE||'{}')}catch(e){}data=JSON.stringify(merge(b,JSON.parse(d.data),S))}}{const o=JSON.parse(data);if(scrub(o))data=JSON.stringify(o)}
    tx.set(ref,{data,rev:rev+1,by:USER.email,at:FB.serverTimestamp()});return {data,rev:rev+1}});
   REV=res.rev;BASE=res.data;try{localStorage.setItem('daftar-rev',String(REV));localStorage.setItem('daftar-base',BASE)}catch(e){}
   if(res.data!==mine)adopt(res.data,res.rev);else setSync(dirty?'saving':'on')}
