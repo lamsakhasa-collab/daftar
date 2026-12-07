@@ -88,6 +88,16 @@ svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.8;stroke
 #gate .gbox{width:100%;max-width:400px}#gate h1{font-family:Georgia,serif;font-size:34px;color:var(--ink);text-align:center;margin-bottom:6px}#gate .gsub{text-align:center;color:var(--mute);margin-bottom:22px;font-size:15px}
 #gate input{margin-bottom:10px}#gate .gerr{min-height:22px;color:var(--out);font-size:14px;text-align:center;margin:2px 0 8px}#gate .gok{color:var(--in)}#gate .glang{display:block;margin:18px auto 0;color:var(--mute);font-size:14px;padding:8px 14px}
 #gate .glink{display:block;margin:12px auto 0;color:var(--ink2);font-size:14.5px;padding:6px 10px;text-decoration:underline}
+
+.old2{display:block!important;font-size:10.5px!important;opacity:.6!important;font-weight:400!important;line-height:1.35!important;color:inherit!important}
+.big,.mini b{display:block;white-space:nowrap;overflow:hidden}
+body::before{content:'';position:fixed;top:0;left:0;right:0;height:env(safe-area-inset-top);background:#17223b;z-index:50;pointer-events:none}
+main{padding-top:calc(12px + env(safe-area-inset-top))!important}
+.tabs{top:calc(6px + env(safe-area-inset-top))!important}
+.fab{bottom:calc(22px + env(safe-area-inset-bottom))!important}
+#panel{padding-bottom:calc(34px + env(safe-area-inset-bottom))!important;touch-action:pan-y}
+#panel::before{content:'';display:block;width:46px;height:5px;border-radius:5px;background:#d3c9b0;margin:-4px auto 12px}
+#gate{padding-top:calc(22px + env(safe-area-inset-top))}
 </style>
 </head>
 <body>
@@ -102,7 +112,8 @@ svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.8;stroke
 const KEY='daftar-sharika-v3';
 const ICON={in:'M12 4v13M6 11l6 6 6-6M5 21h14',out:'M12 20V7M6 13l6-6 6 6M5 3h14',cap:'M9 11a3.5 3.5 0 100-7 3.5 3.5 0 000 7zM2 20c0-4 3-6 7-6s7 2 7 6M17 5a3 3 0 010 6M18 14c2.5.5 4 2.5 4 6',split:'M12 3v9l6 4M12 21a9 9 0 100-18 9 9 0 000 18z',goal:'M12 21a9 9 0 100-18 9 9 0 000 18zM12 16a4 4 0 100-8 4 4 0 000 8zM12 12h.01',repay:'M4 8h15l-4-4M20 16H5l4 4',photo:'M3 7h4l2-3h6l2 3h4v13H3zM12 17a4 4 0 100-8 4 4 0 000 8z',gear:'M4 7h10M18 7h2M4 17h2M10 17h10M16 5v4M8 15v4',prev:'M15 6l-6 6 6 6',next:'M9 6l6 6-6 6'};
 const ic=n=>`<svg viewBox="0 0 24 24"><path d="${ICON[n]}"/></svg>`;
-const fresh=()=>({seq:1,partners:[],ops:[],goals:[],cats:[],limit:0,demoAsked:false,itypes:['طباعة','صور شخصية','طلب شهادات','طلب دعوات'],payCustom:[],payHide:[],share:{cap:60,mode:0,part:20,profit:'',acct:'cash'}});
+const fresh=()=>({seq:1,partners:[],ops:[],goals:[],cats:[],limit:0,demoAsked:false,itypes:['طباعة','صور شخصية','طلب شهادات','طلب دعوات'],payCustom:[],payHide:[],share:{cap:60,mode:0,part:20,profit:'',acct:'cash'},cur:'new'});
+try{if(localStorage.getItem('daftar-clean')!=='18'){localStorage.removeItem('daftar-sharika-v3');localStorage.removeItem('daftar-rev');localStorage.removeItem('daftar-base');localStorage.setItem('daftar-clean','18')}}catch(e){}
 let FB=null,USER=null,REV=Number((()=>{try{return localStorage.getItem('daftar-rev')}catch(e){}})())||0,BASE=(()=>{try{return localStorage.getItem('daftar-base')}catch(e){}})()||null,dirty=false,pushT=0,SYNC='off',unsub=null,adopting=false,gview='login';
 let S=fresh(),PHOTOS={},db=null,storageOK=true,fresh_=true;
 try{const r=localStorage.getItem(KEY);if(r){S=Object.assign(fresh(),JSON.parse(r));fresh_=false}localStorage.setItem(KEY+'-t','1')}catch(e){storageOK=false}
@@ -120,10 +131,13 @@ function warn(){const w=$('#warnbar');w.style.display=storageOK?'none':'block';w
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const latin=s=>String(s??'').replace(/[٠-٩]/g,d=>'٠١٢٣٤٥٦٧٨٩'.indexOf(d)).replace(/٫/g,'.');
 const num=v=>{const t=latin(v).replace(/[\s,٬]/g,'');return t===''?NaN:Number(t)};
-const cents=v=>Math.round(num(v)*100);
-const plain=c=>(c/100).toLocaleString('en-US',{maximumFractionDigits:2});
-const cur=()=>T('أوقية قديمة','old MRU');
-const money=c=>`<bdi dir="ltr">${plain(c)}</bdi> ${cur()}`;
+const FX=()=>S.cur==='old'?1:10;
+const cents=v=>Math.round(num(v)*100*FX());
+const fmt=x=>x.toLocaleString('en-US',{maximumFractionDigits:2});
+const plain=c=>fmt(c/100/FX());
+const NEWN=()=>T('أوقية','MRU'),OLDN=()=>T('أوقية قديمة','old MRU');
+const cur=()=>S.cur==='old'?OLDN():NEWN();
+const money=c=>`<bdi dir="ltr">${plain(c)}</bdi> ${cur()}<small class="old2"><bdi dir="ltr">${fmt(S.cur==='old'?c/1000:c/100)}</bdi> ${S.cur==='old'?NEWN():OLDN()}</small>`;
 const txt=c=>plain(c)+' '+cur();
 const uid=()=>'x'+(S.seq++)+'-'+Date.now().toString(36)+Math.random().toString(36).slice(2,5);
 const iso=d=>new Date(d-d.getTimezoneOffset()*6e4).toISOString().slice(0,10);
@@ -201,7 +215,7 @@ function row(o){const m=meta(o);return `<button class="entry" data-op="${o.id}">
 const sorted=a=>a.map((o,i)=>[o,i]).sort((x,y)=>y[0].date.localeCompare(x[0].date)||y[1]-x[1]).map(x=>x[0]);
 const list=a=>a.length?sorted(a).map(row).join(''):`<div class="empty">${T('لا يوجد شيء هنا','Nothing here')}</div>`;
 const norm=s=>latin(s).toLowerCase().replace(/[أإآ]/g,'ا').replace(/ة/g,'ه').replace(/ى/g,'ي').replace(/[ً-ْ]/g,'');
-const hay=o=>{const m=meta(o);return norm([m.title,...m.subs,m.amt/100].join(' '))};
+const hay=o=>{const m=meta(o);return norm([m.title,...m.subs,m.amt/100/FX()].join(' '))};
 
 /* ---------- pages ---------- */
 let tab='home';const F2={sub:'now',q:''};const F={q:'',type:'',cat:'',month:today().slice(0,7)};
@@ -212,7 +226,7 @@ function home(c){
  S.ops.filter(o=>o.type==='out'&&inMonth(o,m)).forEach(o=>cats[o.cat]=(cats[o.cat]||0)+o.amount);
  const rows=Object.entries(cats).sort((a,b)=>b[1]-a[1]).map(([k,v])=>[catName(k),v]);
  const lim=S.limit>0?`<div class="note" style="${ms.s>S.limit?'background:#f8e7e4;color:#8a2a22':''}">${ms.s>S.limit?T('تجاوزنا الحد الشهري بـ ','Over the monthly limit by ')+txt(ms.s-S.limit):T('الحد الشهري ','Monthly limit ')+txt(S.limit)+T(' · الباقي ',' · left ')+txt(S.limit-ms.s)}</div>`:'';
- return (S.ops.some(o=>o.demo)?`<div class="card"><h3>${T('هذه أمثلة تجريبية','These are sample entries')}</h3><div class="note" style="display:block;margin:0">${T('وضعتها لتري كيف يعمل التطبيق: دخل، صرف، حسابات، قسمة. انظري التبويبات، وعندما تبدئين الحقيقي اضغطي الزر.','Added so you can see how everything works. Look through the tabs, and press the button when you start for real.')}</div><button class="btn alt" data-do="cleardemo">${T('امسحي الأمثلة','Clear the samples')}</button></div>`:'')+`<div class="hero"><small>${T('كل المال الموجود الآن','All the money we have now')}</small><div class="big serif">${money(c.cash)}</div><div class="two" style="margin-top:12px;gap:8px"><button class="mini" style="background:#ffffff18;border-color:#ffffff30;color:#fff" data-ex="cap"><small style="color:#fffc">${T('رأس المال: مال الشركاء الباقي','Capital: partners’ money left')}</small><b>${money(c.capital)}</b></button><button class="mini" style="background:#ffffff18;border-color:#ffffff30;color:#fff" data-ex="profit"><small style="color:#fffc">${T('الأرباح: ما ربحناه بعد التكاليف','Profit: what we made after costs')}</small><b>${money(c.profit)}</b></button></div><div class="sub"><button data-ex="earn" style="color:#8be6bd;text-align:start;font-size:13px">${T('دخل هذا الشهر','Earned this month')}: ${money(ms.e)}</button><button data-ex="spent" style="color:#ffaaa0;text-align:start;font-size:13px">${T('صرفنا هذا الشهر','Spent this month')}: ${money(ms.s)}</button></div></div>
+ return (S.ops.some(o=>o.demo)?`<div class="card"><h3>${T('هذه أمثلة تجريبية','These are sample entries')}</h3><div class="note" style="display:block;margin:0">${T('وضعتها لتري كيف يعمل التطبيق: دخل، صرف، حسابات، قسمة. انظري التبويبات، وعندما تبدئين الحقيقي اضغطي الزر.','Added so you can see how everything works. Look through the tabs, and press the button when you start for real.')}</div><button class="btn alt" data-do="cleardemo">${T('امسحي الأمثلة','Clear the samples')}</button></div>`:'')+`<div class="hero"><small>${T('كل المال الموجود الآن','All the money we have now')}</small><div class="big serif">${money(c.cash)}</div><div class="two" style="margin-top:12px;gap:8px"><button class="mini" style="background:#ffffff18;border-color:#ffffff30;color:#fff" data-ex="cap"><small style="color:#fffc">${T('رأس المال: مال الشركاء الباقي','Capital: partners’ money left')}</small><b>${money(c.capital)}</b></button><button class="mini" style="background:#ffffff18;border-color:#ffffff30;color:#fff" data-ex="earnall"><small style="color:#fffc">${T('دخل الزبائن فقط','Client income only')}</small><b>${money(c.income)}</b></button></div><div class="sub"><button data-ex="earn" style="color:#8be6bd;text-align:start;font-size:13px">${T('دخل هذا الشهر','Earned this month')}: ${money(ms.e)}</button><button data-ex="spent" style="color:#ffaaa0;text-align:start;font-size:13px">${T('صرفنا هذا الشهر','Spent this month')}: ${money(ms.s)}</button></div></div>
  <button class="btn alt" data-ex="how" style="margin:0 0 12px">${T('كيف حُسبت هذه الأرقام؟ اضغطي لترين','How are these worked out? Tap to see')}</button>
  <div class="two"><button class="btn grn" style="margin:0" data-do="earn">+ ${T('دخل','Earned')}</button><button class="btn" style="margin:0" data-do="spend">− ${T('صرف','Spent')}</button></div>
  ${c.clients>0||c.owedAll>0?`<div class="two" style="margin-top:10px">${c.clients>0?`<button class="mini" data-do="open" style="background:#f8e7e4;border-color:#e3b3ad"><small style="color:#8a2a22">${T('باقي عند الزبائن (لم يدفعوه بعد)','Clients still owe us')}</small><b class="neg">${money(c.clients)}</b></button>`:'<div></div>'}${c.owedAll>0?`<button class="mini" data-tab="ppl" style="background:#f8e7e4;border-color:#e3b3ad"><small style="color:#8a2a22">${T('علينا للشركاء','We owe partners')}</small><b class="neg">${money(c.owedAll)}</b></button>`:'<div></div>'}</div>`:''}
@@ -256,7 +270,7 @@ function acctView(k){const c=calc(),n=o=>o.acct||'cash';
 function pplHTML(c){
  return `<div class="card"><h3>${T('رأس المال','Capital')}</h3>${[[T('ما وضعه الشركاء','Put in by partners'),c.capIn],[T('اشترينا منه','Spent from it'),c.buyCap],[T('رجع إليه من مواد الطلبات','Back from order materials'),c.costBack]].filter((x,i)=>i<2||x[1]).map(([t,v])=>`<div class="head" style="padding:3px 0"><span>${t}</span><span>${money(v)}</span></div>`).join('')}<div class="head" style="padding:6px 0 0;font-weight:700;font-size:18px"><span>${T('الباقي','Left')}</span><span>${money(c.capital)}</span></div></div>
  <h2>${T('الشركاء','Partners')} (${S.partners.length})</h2>
- ${S.partners.map(p=>{const v=share(p.id),tc=sum(S.partners.map(x=>Math.max(0,share(x.id)))),o=c.owed[p.id]||0;return `<button class="entry" data-partner="${p.id}"><span class="ico">${ic('cap')}</span><div class="eb"><b>${esc(p.name)}</b><span class="tag">${p.works?T('يعمل','works'):T('لا يعمل','does not work')}</span><small>${tc>0?plain(Math.max(0,v)/tc*10000)/100+'% '+T('من رأس المال','of capital'):''}${o>0?` · <span class="neg">${T('له علينا ','we owe ')}${plain(o)}</span>`:''}</small></div><span class="amt">${money(v)}</span></button>`}).join('')||`<div class="empty">${T('لم يُضف أي شريك','No partners yet')}</div>`}
+ ${S.partners.map(p=>{const v=share(p.id),tc=sum(S.partners.map(x=>Math.max(0,share(x.id)))),o=c.owed[p.id]||0;return `<button class="entry" data-partner="${p.id}"><span class="ico">${ic('cap')}</span><div class="eb"><b>${esc(p.name)}</b><span class="tag">${p.works?T('يعمل','works'):T('لا يعمل','does not work')}</span><small>${tc>0?Math.round(Math.max(0,v)/tc*10000)/100+'% '+T('من رأس المال','of capital'):''}${o>0?` · <span class="neg">${T('له علينا ','we owe ')}${plain(o)}</span>`:''}</small></div><span class="amt">${money(v)}</span></button>`}).join('')||`<div class="empty">${T('لم يُضف أي شريك','No partners yet')}</div>`}
  <button class="btn alt" data-do="addpartner">${T('إضافة شريك','Add a partner')}</button>`}
 
 /* profit sharing (Kerima's calculator, taking capital from the ledger) */
@@ -287,7 +301,7 @@ function shareHTML(c){const sh=S.share;
  <div class="card"><h3>${T('نقسم جزءاً فقط؟','Share only part of it?')}</h3><input data-sh="profit" inputmode="decimal" autocomplete="off" placeholder="${T('اتركيه فارغاً لقسمة كل الأرباح','Leave empty to share all of it')}" value="${esc(sh.profit)}"><div class="note" id="newnote"></div></div>`}
 function drawShare(){
  const c=calc(),pf=shareProfit(c),r=shareCalc(pf),sh=S.share;
- $('#newnote').textContent=T('= ','= ')+plain(pf/10)+T(' أوقية جديدة',' new MRU');$('#wk').textContent=T('نسبة العمل ','Work share ')+(Math.round(r.W*100)/100)+'%';
+ $('#newnote').textContent='';$('#wk').textContent=T('نسبة العمل ','Work share ')+(Math.round(r.W*100)/100)+'%';
  if(!(c.profit>0)){$('#shareres').innerHTML=`<div class="card"><h3>${T('لا أرباح بعد','No profit yet')}</h3><div class="note" style="display:block;margin:0">${T('هذه الخانات أصفار لأننا لم نسجل بعد مالاً دخل من الزبائن يزيد على التكاليف. سجلوا ما يدخل من «+ دخل» في الرئيسية، وستظهر هنا الأرباح ومعها نصيب كل شريك.','These are zero because no client money above the costs has been recorded yet. Record what comes in with “+ Earned” on Overview, and the profit and each partner’s share will appear here.')}</div></div>`;return}
  $('#shareres').innerHTML=`<h2>${T('كم يأخذ كل واحد','What each partner gets')}</h2>`+r.warns.map(w=>`<div class="warn">${esc(w)}</div>`).join('')+r.rows.map(x=>`<div class="res"><div class="h"><b>${esc(x.p.name)}</b><b class="serif" style="font-size:19px">${plain(x.amt)} <small>${cur()}</small></b></div>${x.c>0?`<div class="ln"><span>${T('من رأس المال','By capital')} (${Math.round(x.c*100)/100}%)</span><span>${plain(Math.round(pf*x.c/100))}</span></div>`:''}${x.e>0?`<div class="ln"><span>${T('من العمل بالتساوي','Work, equally')} (${Math.round(x.e*100)/100}%)</span><span>${plain(Math.round(pf*x.e/100))}</span></div>`:''}${x.o>0?`<div class="ln"><span>${T('من الطلبيات','By orders')} (${x.p.orders||0} · ${Math.round(x.o*100)/100}%)</span><span>${plain(Math.round(pf*x.o/100))}</span></div>`:''}<div class="tot"><span>${T('النسبة','Share')}</span><span>${Math.round(x.t*100)/100}%</span></div></div>`).join('')+
  `<button class="btn grn" data-do="recsplit" ${r.warns.length||!(pf>0)?'disabled':''}>${T('سجّلنا القسمة','We shared the money')}</button><button class="btn alt" data-do="copysplit">${T('نسخ الملخص','Copy summary')}</button>`}
@@ -312,7 +326,7 @@ function render(){
 
 /* ---------- windows ---------- */
 function openSheet(html){$('#panel').innerHTML=html;$('#sheet').classList.add('open');document.body.classList.add('lock');$('#panel').scrollTop=0}
-function shut(){$('#sheet').classList.remove('open');document.body.classList.remove('lock')}
+function shut(){$('#sheet').classList.remove('open');document.body.classList.remove('lock');const p=$('#panel');p.style.transform='';p.style.transition=''}
 const head=t=>`<div class="head"><h1>${t}</h1><button type="button" class="pill" data-do="close">${T('إغلاق','Close')}</button></div>`;
 let askRes=null;
 function ask(msg,yes,no){return new Promise(ok=>{askRes=ok;$('#dlg').innerHTML=`<div class="dbox"><p>${esc(msg)}</p><div class="two"><button class="btn alt" data-dlg="0">${esc(no||T('لا','No'))}</button><button class="btn" data-dlg="1">${esc(yes||T('نعم','Yes'))}</button></div></div>`;$('#dlg').classList.add('open')})}
@@ -320,7 +334,7 @@ const sure=m=>ask(m+' '+T('هل نحفظ؟','Save anyway?'),T('نعم، احفظ
 function toast(t){const e=$('#toast');e.textContent=t;e.style.display='block';clearTimeout(e.t);e.t=setTimeout(()=>e.style.display='none',2200)}
 const field=(l,n,v='',x='')=>`<label>${l}</label><input name="${n}" value="${esc(v)}" ${x}>`;
 const dec='inputmode="decimal" autocomplete="off"';
-const val=c=>c?c/100:'';
+const val=c=>c?c/100/FX():'';
 const seg=(name,items,sel)=>`<div class="chips" data-seg-wrap>${items.map(([k,t])=>`<button type="button" class="chip ${String(k)===String(sel)?'on':''}" data-seg="${esc(k)}">${esc(t)}</button>`).join('')}<input type="hidden" name="${name}" value="${esc(sel)}"></div>`;
 const when=(cond,html)=>`<div data-when="${cond}">${html}</div>`;
 function applyWhen(){const f=$('#f');if(!f)return;const dn=$('#dnote');if(dn&&f.elements.dsel){const v=f.elements.dsel.value;dn.textContent=T('سيُسجَّل بتاريخ ','Recorded on ')+(v==='yest'?ago(1):v==='other'?(f.elements.date.value||'—'):today())}f.querySelectorAll('[data-when]').forEach(e=>{const [n,v]=e.dataset.when.split('=');e.hidden=!v.split('|').includes(String(f.elements[n]?.value))})}
@@ -490,7 +504,7 @@ function bigRes(label,v){return `<div class="hero" style="margin-top:14px"><smal
 function exView(k){const c=calc(),m=today().slice(0,7);
  if(k==='cap'){openSheet(head(T('رأس المال','Capital'))+`<div class="note tip" style="display:block">${T('ما وضعه الشركاء، ناقص ما اشتريناه من رأس المال (مثل الطابعة)، يساوي الباقي.','What partners put in, minus what we bought from capital (like the printer), equals what is left.')}</div>`+secHTML(T('ما وضعه الشركاء','Put in by partners'),S.ops.filter(o=>o.type==='cap'),'pos','+',c.capIn)+secHTML(T('ما اشتريناه من رأس المال','Bought from capital'),S.ops.filter(o=>o.type==='out'&&o.from==='capital'),'neg','−',c.buyCap)+bigRes(T('الباقي من رأس المال','Capital left'),c.capital))}
  else if(k==='profit'){openSheet(head(T('كيف حسبنا الأرباح','How profit is worked out'))+`<div class="note tip" style="display:block">${T('الأرباح = كل ما دخل من الزبائن − التكاليف (ورق، كهرباء، صيانة...)'+(c.goalPut||c.split?' − ما وضعناه في الأهداف − ما قسمناه':''),'Profit = all client money − costs (paper, electricity, upkeep...)')}</div>`+secHTML(T('دخل الزبائن','Client income'),S.ops.filter(o=>o.type==='in'),'pos','+',c.income)+secHTML(T('التكاليف التي خرجت من دخل الزبائن','Costs paid from client income'),S.ops.filter(o=>o.type==='out'&&o.from==='profit'),'neg','−',c.buyProfit)+(c.goalPut?secHTML(T('وضعناه في الأهداف','Put in goals'),S.ops.filter(o=>o.type==='goal'),'neg','−',c.goalPut):'')+(c.split?secHTML(T('قسمناه على الشركاء','Shared with partners'),S.ops.filter(o=>o.type==='split'),'neg','−',c.split):'')+bigRes(T('الأرباح الآن','Profit now'),c.profit))}
- else if(k==='earn'){const a=S.ops.filter(o=>(o.type==='in'||o.type==='refund')&&inMonth(o,m));openSheet(head(T('دخل هذا الشهر','Earned this month'))+`<div class="note tip" style="display:block">${T('كل ما استلمناه من الزبائن هذا الشهر.','All we received from clients this month.')}</div>`+secHTML(T('الدخل','Earnings'),a,'pos','+',sum(a.map(o=>o.type==='refund'?-o.amount:o.amount))))}
+ else if(k==='earn'||k==='earnall'){const mm=k==='earn'?m:'',a=S.ops.filter(o=>(o.type==='in'||o.type==='refund')&&inMonth(o,mm));openSheet(head(k==='earn'?T('دخل هذا الشهر','Earned this month'):T('كل دخل الزبائن','All client income'))+`<div class="note tip" style="display:block">${T('كل ما استلمناه من الزبائن هذا الشهر.','All we received from clients this month.')}</div>`+secHTML(T('الدخل','Earnings'),a,'pos','+',sum(a.map(o=>o.type==='refund'?-o.amount:o.amount))))}
  else if(k==='spent'){const a=S.ops.filter(o=>o.type==='out'&&inMonth(o,m)),by=f=>sum(a.filter(o=>o.from===f).map(o=>o.amount));openSheet(head(T('ما صرفناه هذا الشهر','Spent this month'))+`<div class="note" style="display:block">${T('كل صرف يخرج من حساب (كاش أو تطبيق)، ويُخصم إما من رأس المال أو من دخل الزبائن.','Every expense leaves an account (cash or an app) and is taken either from capital or from client income.')}</div><div class="two" style="margin-top:10px"><div class="mini"><small>${T('من رأس المال','From capital')}</small><b class="neg">${money(by('capital'))}</b></div><div class="mini"><small>${T('من دخل الزبائن','From client income')}</small><b class="neg">${money(by('profit'))}</b></div></div>`+secHTML(T('المصروفات','Expenses'),a,'neg','−',sum(a.map(o=>o.amount))))}
  else{const L=(a,v,cl='')=>`<div class="ln"><span>${a}</span><b class="${cl}">${money(v)}</b></div>`;
   openSheet(head(T('كيف حُسبت الأرقام؟','How the numbers are worked out'))+`<div class="note tip" style="display:block">${T('أنتِ تسجلين فقط «+ دخل» و«− صرف»، والباقي يُحسب وحده. هذه أرقامك الآن:','You only record “+ Earned” and “− Spent”; the rest is worked out. These are your numbers now:')}</div>
@@ -501,7 +515,7 @@ function splitRecForm(r){form(head(T('تسجيل القسمة','Record the share
  async d=>{const c=calc(),ab=(c.accts[d.acct||'cash']||0)-Math.max(0,c.res[d.acct||'cash']||0);if(r.total>ab&&!await sure(T('الحساب لا يحتوي هذا المبلغ: ','This account does not hold that amount: ')+payName(d.acct)+'.'))return false;
   S.ops.push({id:uid(),type:'split',acct:d.acct,amount:r.total,parts:r.rows.map(x=>({id:x.p.id,name:x.p.name,amount:x.amt})),date:today(),note:''});S.partners.forEach(p=>p.orders=0);S.share.profit='';S.share.acct=d.acct})}
 function addMenu(){openSheet(head(T('ماذا حدث؟','What happened?'))+`<div class="two" style="margin-top:14px"><button class="btn grn" style="margin:0" data-do="earn">+ ${T('دخل','Earned')}</button><button class="btn" style="margin:0" data-do="spend">− ${T('صرف','Spent')}</button></div><button class="btn alt" data-do="refund">${T('أرجعنا مالاً لزبون','Refund a client')}</button>`)}
-function settings(){openSheet(head(T('الإعدادات','Settings'))+`<button class="btn alt" data-do="paysettings">${T('طرق الدفع','Payment methods')}</button><button class="btn alt" data-do="limit">${T('الحد الشهري للصرف','Monthly spending limit')}${S.limit?': '+plain(S.limit):''}</button>${S.ops.some(o=>o.demo)?`<button class="btn alt" data-do="cleardemo">${T('امسحي الأمثلة التجريبية','Clear the sample data')}</button>`:''}<button class="btn" data-do="pdf">${T('تنزيل تقرير PDF','Download PDF report')}</button><button class="btn alt" data-do="backup">${T('حفظ نسخة من كل البيانات','Save a copy of all data')}</button><button class="btn alt" data-do="restore">${T('استرجاع نسخة','Restore a copy')}</button><input type="file" id="file" accept=".json" hidden>${USER?`<div class="note"><b>${esc(USER.email)}</b><br><span id="syncline">${syncText()}</span></div>${USER.email===OWNER?`<button class="btn alt" data-do="users">${T('من يستطيع الدخول؟','Who can sign in?')}</button>`:''}<button class="btn alt" data-do="logout">${T('تسجيل الخروج','Sign out')}</button>`:`<div class="note">${T('غير مسجّل الدخول.','Not signed in.')}</div>`}`)}
+function settings(){openSheet(head(T('الإعدادات','Settings'))+`<button class="btn alt" data-do="paysettings">${T('طرق الدفع','Payment methods')}</button><button class="btn alt" data-do="cur">${T('العملة الأساسية: ','Main currency: ')}${S.cur==='old'?OLDN():NEWN()}</button><button class="btn alt" data-do="limit">${T('الحد الشهري للصرف','Monthly spending limit')}${S.limit?': '+plain(S.limit):''}</button>${S.ops.some(o=>o.demo)?`<button class="btn alt" data-do="cleardemo">${T('امسحي الأمثلة التجريبية','Clear the sample data')}</button>`:''}<button class="btn" data-do="pdf">${T('تنزيل تقرير PDF','Download PDF report')}</button><button class="btn alt" data-do="backup">${T('حفظ نسخة من كل البيانات','Save a copy of all data')}</button><button class="btn alt" data-do="restore">${T('استرجاع نسخة','Restore a copy')}</button><input type="file" id="file" accept=".json" hidden>${USER?`<div class="note"><b>${esc(USER.email)}</b><br><span id="syncline">${syncText()}</span></div>${USER.email===OWNER?`<button class="btn alt" data-do="users">${T('من يستطيع الدخول؟','Who can sign in?')}</button>`:''}<button class="btn alt" data-do="logout">${T('تسجيل الخروج','Sign out')}</button>`:`<div class="note">${T('غير مسجّل الدخول.','Not signed in.')}</div>`}`)}
 
 /* ---------- PDF ---------- */
 const loadImg=s=>new Promise(ok=>{const i=new Image();i.onload=()=>ok(i);i.onerror=()=>ok(null);i.src=s});
@@ -598,6 +612,7 @@ document.addEventListener('click',async e=>{
  else if(w==='pdf'){toast(T('نجهز الملف...','Preparing...'));try{download('daftar-'+today()+'.pdf',makePDF(await reportPages()))}catch(x){await ask(T('تعذر صنع الملف','Could not make the file'),T('حسناً','OK'),T('إغلاق','Close'))}}
  else if(w==='backup')download('daftar-backup-'+today()+'.json',new Blob([JSON.stringify({...S,photos:PHOTOS})],{type:'application/json'}));
  else if(w==='restore')$('#file').click();
+ else if(w==='cur'){S.cur=S.cur==='old'?'new':'old';save();shut();render();toast(T('أصبحت العملة الأساسية: ','Main currency: ')+cur())}
  else if(w==='logout')doLogout();else if(w==='users')usersForm();
  else if(d.mode!==undefined){S.share.mode=+d.mode;save();render()}
  else if(d.capp){S.share.cap=+d.capp;save();render()}
@@ -618,6 +633,13 @@ S.ops.forEach(o=>{if(o.type==='in'&&/^s\d+$/.test(o.svc||''))o.svc=''});if(!Arra
 S.demoAsked=true;
 openDB().then(()=>{if(!db)storageOK=false;render()});
 render();
+function fitAll(){document.querySelectorAll('.big,.mini b').forEach(el=>{el.style.fontSize='';let fs=parseFloat(getComputedStyle(el).fontSize),n=0;while(el.scrollWidth>el.clientWidth+1&&fs>11&&n++<16){fs*=.92;el.style.fontSize=fs+'px'}})}
+{const _r=render;render=function(){_r();fitAll()};const _o=openSheet;openSheet=function(h){_o(h);fitAll()}}
+window.addEventListener('resize',fitAll);
+(()=>{const P=$('#panel');let y0=null,dy=0,on=false;
+ P.addEventListener('touchstart',e=>{if(P.scrollTop<=0&&e.touches.length===1){y0=e.touches[0].clientY;dy=0;on=false}else y0=null},{passive:true});
+ P.addEventListener('touchmove',e=>{if(y0===null)return;dy=e.touches[0].clientY-y0;if(dy>8&&P.scrollTop<=0){on=true;P.style.transition='none';P.style.transform='translateY('+dy+'px)';if(e.cancelable)e.preventDefault()}else if(dy<0&&!on)y0=null},{passive:false});
+ P.addEventListener('touchend',()=>{if(y0===null)return;const go=on&&dy>100;P.style.transition='transform .2s';P.style.transform='';if(go)shut();y0=null;on=false;dy=0})})();
 /* ---------- cloud ---------- */
 const CFG={"apiKey":"AIzaSyBs5V_UmqTILjK87pk3XSYZc80QUdYzM8o","authDomain":"daftar-lamsa.firebaseapp.com","projectId":"daftar-lamsa","storageBucket":"daftar-lamsa.firebasestorage.app","messagingSenderId":"148226566598","appId":"1:148226566598:web:bc192ddb21ac4cd5932ac7"};
 const OWNER='lamsakhasa@gmail.com',GK='daftar-authed',FBV='10.12.2';
@@ -644,7 +666,7 @@ function startSync(){stopSync();unsub=FB.onSnapshot(dref(),snap=>{
   if(snap.metadata.hasPendingWrites)return;const d=snap.data();
   if(d.rev>REV){if(dirty)pushNow();else adopt(d.data,d.rev)}else if(dirty)pushNow();else setSync('on')},
   e=>{if(e&&e.code==='permission-denied'){stopSync();gview='noaccess';gateDraw()}else setSync('off')})}
-function adopt(json,rev){adopting=true;try{const d=JSON.parse(json);S=Object.assign(fresh(),d);if(!Array.isArray(S.ops))S.ops=[];if(!Array.isArray(S.partners))S.partners=[];if(!Array.isArray(S.goals))S.goals=[];S.demoAsked=true;fresh_=false;BASE=json;REV=rev;try{localStorage.setItem('daftar-rev',String(rev));localStorage.setItem('daftar-base',json)}catch(e){}save();render();setSync('on')}catch(e){setSync('off')}adopting=false}
+function adopt(json,rev){adopting=true;try{const d=JSON.parse(json);S=Object.assign(fresh(),d);if(!Array.isArray(S.ops))S.ops=[];if(!Array.isArray(S.partners))S.partners=[];if(!Array.isArray(S.goals))S.goals=[];S.demoAsked=true;if(S.ops.some(o=>o.demo)){S.ops=[];S.partners=[];S.goals=[];S.cleaned=1}fresh_=false;BASE=json;REV=rev;try{localStorage.setItem('daftar-rev',String(rev));localStorage.setItem('daftar-base',json)}catch(e){}save();render();setSync('on');if(S.cleaned){delete S.cleaned;save();pushNow&&pushNow()}}catch(e){setSync('off')}adopting=false}
 function cloudDirty(){if(adopting||!USER||!FB)return;dirty=true;SYNC='saving';setSync('saving');clearTimeout(pushT);pushT=setTimeout(pushNow,900)}
 function merge(b,r,l){const out=JSON.parse(JSON.stringify(r));const bm=new Map((b.ops||[]).map(o=>[o.id,JSON.stringify(o)])),lm=new Map((l.ops||[]).map(o=>[o.id,o]));
  for(const [k,o] of lm){const j=out.ops.findIndex(x=>x.id===k);if(!bm.has(k)){if(j<0)out.ops.push(o)}else if(bm.get(k)!==JSON.stringify(o)){if(j<0)out.ops.push(o);else out.ops[j]=o}}
