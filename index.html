@@ -101,6 +101,13 @@ main{padding-top:calc(12px + env(safe-area-inset-top))!important}
 #panel{padding-bottom:calc(34px + env(safe-area-inset-bottom))!important;touch-action:pan-y}
 #panel::before{content:'';display:block;width:46px;height:5px;border-radius:5px;background:#d3c9b0;margin:-4px auto 12px}
 #gate{padding-top:calc(22px + env(safe-area-inset-top))}
+
+#panel{max-height:calc(100dvh - env(safe-area-inset-top) - 28px)!important;font-size:15px}
+#panel .head{position:sticky;top:-16px;z-index:3;background:var(--paper);margin:-16px -16px 8px;padding:16px 16px 8px}
+#panel .btn{padding:11px 14px!important;font-size:15px!important}
+#panel input,#panel select{padding:10px 12px!important}
+#panel .chip{padding:6px 12px!important;font-size:13.5px!important}
+#panel .entry{padding:8px 10px!important}
 </style>
 </head>
 <body>
@@ -152,7 +159,7 @@ const pname=id=>partner(id)?.name||'';
 const goal=id=>S.goals.find(g=>g.id===id);
 const CATS=[['supplies','ورق ومواد','Paper & supplies'],['tools','أجهزة وأدوات','Devices & tools'],['utilities','كهرباء وصيانة','Electricity & upkeep'],['giveaways','توزيعات','Giveaways'],['packaging','عبوات','Packaging'],['perfumes','عطور','Perfumes'],['printing','حبر وطباعة','Ink & printing'],['transport','مواصلات','Transport'],['ads','إعلانات','Ads'],['other','أخرى','Other']];
 const KINDS=[['print','دفعة واحدة','Paid at once'],['order','طلب بدفعات','Order in parts']];
-const PAYS=[['cash','كاش','Cash'],['Bankily','بنكيلي','Bankily'],['Masrvi','مصرفي','Masrvi'],['Sedad','السداد','Sedad'],['BimBank','BimBank','BimBank'],['Click','Click','Click'],['Moov Money','Moov Money','Moov Money']];
+const PAYS=[['cash','كاش','Cash'],['Bankily','Bankily','Bankily'],['Masrvi','Masrvi','Masrvi'],['Sedad','Sedad','Sedad'],['Click','Click','Click'],['BimBank','BimBank','BimBank'],['BMI','BMI','BMI'],['Moov Money','Moov Money','Moov Money'],['Mechili','Mechili','Mechili'],['Amanty','Amanty','Amanty'],['Digital','Digital','Digital']];
 const payList=()=>[['cash',T('كاش','Cash')],...PAYS.filter(p=>p[0]!=='cash'&&!S.payHide.includes(p[0])).map(p=>[p[0],T(p[1],p[2])]),...S.payCustom.filter(n=>!S.payHide.includes(n)).map(n=>[n,n])];
 const payKeys=()=>[...PAYS.map(p=>p[0]),...S.payCustom];
 const catName=k=>{const c=CATS.find(x=>x[0]===k);return c?T(c[1],c[2]):k};
@@ -368,8 +375,9 @@ const remover=o=>o&&(()=>{S.ops=S.ops.filter(x=>x.id!==o.id);putPhoto(o.id,null)
 const partnerChips=(name,sel,first)=>seg(name,[['',first],...S.partners.map(p=>[p.id,p.name])],sel);
 
 const accSeg=(name,sel)=>`<div class="combo"><input name="${name}" data-combo="1" autocomplete="off" autocapitalize="off" value="${esc(payName(sel||'cash'))}" placeholder="${T('اكتبوا أو اختاروا','Type or choose')}"><div class="clist" hidden></div></div>`;
-function comboShow(inp,all){const box=inp.nextElementSibling,q=norm(inp.value).trim();let items=payList();
- const m=all||!q?items:items.filter(([k])=>PAYHAY(k).split(/\s+/).some(w=>w.startsWith(q)));
+const comboF=(name,src,v)=>`<div class="combo"><input name="${name}" data-combo="1" data-src="${src}" autocomplete="off" autocapitalize="off" value="${esc(v||'')}" placeholder="${T('اكتبوا أو اختاروا','Type or choose')}"><div class="clist" hidden></div></div>`;
+function comboShow(inp,all){const box=inp.nextElementSibling,q=norm(inp.value).trim(),src=inp.dataset.src;let items=src==='cat'?allCats().map(k=>[k,catName(k)]):src==='svc'?S.itypes.map(x=>[x,x]):payList();
+ const m=all||!q?items:items.filter(([k,n])=>(src?norm(n)+' '+norm(k):PAYHAY(k)).split(/\s+/).some(w=>w.startsWith(q)));
  const exact=items.some(([k,n])=>norm(n)===q||norm(k)===q);
  box.innerHTML=m.map(([k,n])=>`<button type="button" class="copt" data-cv="${esc(n)}">${esc(n)}</button>`).join('')+(q&&!all&&!exact?`<button type="button" class="copt" data-cv="${esc(inp.value.trim())}" style="color:var(--in);font-weight:700">+ ${T('إضافة','Add')} «${esc(inp.value.trim())}»</button>`:'');
  box.hidden=!box.innerHTML;if(!box.hidden)box.scrollIntoView({block:'nearest'})}
@@ -394,7 +402,7 @@ function earnForm(old,pre){
  const nextBtn=old&&old.total&&!old.orderId&&left(old)>0?`<button type="button" class="btn alt" data-nextpay="${old.id}">${T('تسجيل دفعة جديدة من هذا الطلب (الباقي ','Record a new payment for this order (left ')+plain(left(old))+')'}</button>`:'';
  const body=next?
   `<div class="note"><b>${esc([o.svc,o.what].filter(Boolean).join(' · '))}</b>${o.customer?' · '+esc(o.customer):''}</div>`+field(T('كم دفع الآن؟','Paid now'),'amount',val(o.amount),dec)+pay+tail+`<input type="hidden" name="orderId" value="${esc(o.orderId)}"><input type="hidden" name="what" value="${esc(o.what||'')}"><input type="hidden" name="customer" value="${esc(o.customer||'')}"><input type="hidden" name="phone" value="${esc(o.phone||'')}"><input type="hidden" name="svc" value="${esc(o.svc||'')}">`
-  :`<label>${T('ما نوع الدخل؟','Type of earning')}</label>${seg('svc',[...types.map(x=>[x,x]),['__new',T('+ نوع جديد','+ New type')]],sel)}`+when('svc=__new',field(T('اسم النوع الجديد','New type name'),'newtype',old&&sel==='__new'?o.svc:''))+
+  :`<label>${T('ما نوع الدخل؟','Type of earning')}</label>${comboF('svc','svc',o.svc||'')}`+
   field(T('تفاصيل أو اسم (اختياري)','Details or name (optional)'),'what',o.what)+
   `<label>${T('كيف دفع الزبون؟','How did the client pay?')}</label>${seg('pm',[['full',T('دفع كل المبلغ','Paid everything')],['parts',T('على دفعات','In parts')]],parts?'parts':'full')}`+
   when('pm=parts',field(T('سعر الطلب كاملاً','Full price of the order'),'total',val(o.total),dec)+`<div class="note tip">${T('ما سيدفعه الزبون الآن اكتبوه في الخانة التالية، وسيبقى الباقي ظاهراً في الرئيسية حتى يكتمل.','Write what he pays now below. The rest stays on Overview until paid.')}</div>`)+
@@ -402,7 +410,7 @@ function earnForm(old,pre){
   field(T('اسم الزبون (اختياري)','Client name (optional)'),'customer',o.customer)+field(T('هاتف الزبون (اختياري)','Client phone (optional)'),'phone',o.phone,'inputmode="tel"')+pay+tail;formExtra=nextBtn+(old?`<button type="button" class="btn alt" data-refundof="${old.id}">${T('أرجعنا مالاً لهذا الزبون','Refund this client')}</button>`:'');
  form(head(old?T('تفاصيل الدخل','Earning'):next?T('دفعة جديدة','New payment'):T('دخل جديد','Money earned'))+body,
  async d=>{
-  const type=d.svc==='__new'?(d.newtype||'').trim():d.svc,isParts=!!d.orderId||d.pm==='parts',pv=d.pay==='__new'?(d.newpay||'').trim():d.pay;
+  const type=(d.svc||'').trim(),isParts=!!d.orderId||d.pm==='parts',pv=d.pay==='__new'?(d.newpay||'').trim():d.pay;
   if(!d.orderId&&!type)return err(T('اختاروا نوع الدخل','Choose the type of earning'));
   if(!pv)return err(T('اكتبوا اسم طريقة الدفع','Write the payment method'));
   const n={id:old?old.id:uid(),type:'in',kind:isParts?'order':'print',svc:type||'',what:(d.what||'').trim(),amount:cents(d.amount),total:!d.orderId&&isParts?cents(d.total):0,customer:(d.customer||'').trim(),phone:latin(d.phone||'').trim(),pay:pv,cost:0,date:d.date,note:d.note.trim()};
@@ -410,7 +418,7 @@ function earnForm(old,pre){
   if(!(n.amount>0))return err(bad());
   if(!d.orderId&&isParts&&!(n.total>=n.amount))return err(T('سعر الطلب يجب ألا يقل عما استلمناه','The order price cannot be less than what we received'));
   if(n.orderId){const root=S.ops.find(x=>x.id===n.orderId);if(root&&left(root)+(old?old.amount:0)<n.amount&&!await sure(T('المبلغ أكبر من الباقي من الطلب.','This is more than what is left on the order.')))return false}
-  if(d.svc==='__new'&&!S.itypes.includes(type))S.itypes.push(type);
+  if(type&&!S.itypes.includes(type))S.itypes.push(type);
   if(d.pay==='__new'&&!payKeys().includes(pv))S.payCustom.push(pv);S.payHide=S.payHide.filter(x=>x!==pv);
   put(n,old)},remover(old),old||next?null:d=>earnForm())}
 function spendForm(old,keep){
@@ -418,14 +426,14 @@ function spendForm(old,keep){
  const froms=[['capital',T('رأس المال','Capital')],['profit',T('دخل الزبائن (الأرباح)','Client income (profit)')],...S.goals.map(g=>['g:'+g.id,T('هدف: ','Goal: ')+g.name])];
  form(head(old?T('تفاصيل الصرف','Expense'):T('صرف جديد','Money spent'))+
  field(T('ماذا اشترينا أو دفعنا؟','What did we buy or pay for?'),'name',o.name)+
- `<label>${T('الفئة','Category')}</label>${seg('cat',[...allCats().map(k=>[k,catName(k)]),['__new',T('+ فئة جديدة','+ New')]],o.cat)}`+when('cat=__new',field(T('اسم الفئة الجديدة','New category name'),'newcat'))+
+ `<label>${T('الفئة','Category')}</label>${comboF('cat','cat',o.cat?catName(o.cat):'')}`+
  field(T('تفاصيل أو نوع (اختياري)','Details or type (optional)'),'kind',o.kind,`placeholder="${T('مثال: ورق لامع 180 غ','e.g. glossy 180 g')}"`)+
  `<div class="two"><div>${field(T('كم قطعة؟','How many?'),'qty',o.qty||1,dec)}</div><div>${field(T('كم دفعنا في الكل؟','Total paid'),'amount',val(o.amount),dec)}</div></div>`+
  field(T('بكم نبيع القطعة؟ (اختياري)','Selling price of one (optional)'),'sell',val(o.sell),dec)+`<div id="calc" class="note"></div>`+
  `<label>${T('ندفع من أي حساب؟ (كاش أو تطبيق)','Pay from which account? (cash or app)')}</label>${accSeg('acct',o.acct)}`+`<label>${T('ويُخصم من:','And it is taken from:')}</label>${seg('from',froms,o.from)}<div class="note tip" style="display:block">${T('الأجهزة (مثل الطابعة) تُخصم من رأس المال. الورق والكهرباء والصيانة وغيرها تُخصم من دخل الزبائن، فتنقص الأرباح.','Devices (like the printer) are taken from capital. Paper, electricity, upkeep and the like are taken from client income, which lowers profit.')}</div>`+
  dateBlock(o.date)+field(T('ملاحظة (اختياري)','Note (optional)'),'note',o.note),
  async d=>{
-  let cat=d.cat;if(cat==='__new'){cat=d.newcat.trim();if(!cat)return err(T('اكتبوا اسم الفئة','Write the category name'))}
+  let cat=(d.cat||'').trim();if(!cat)return err(T('اكتبوا اسم الفئة','Write the category name'));{const f=allCats().find(k=>norm(catName(k))===norm(cat)||norm(k)===norm(cat));if(f)cat=f;else if(!S.cats.includes(cat))S.cats.push(cat)}
   const n={id:old?old.id:uid(),type:'out',name:d.name.trim(),cat,kind:d.kind.trim(),qty:num(d.qty),amount:cents(d.amount),sell:d.sell.trim()?cents(d.sell):0,from:d.from,acct:d.acct,by:'',date:d.date,note:d.note.trim()};
   if(!n.name)return err(T('المرجو كتابة ماذا اشترينا','Enter what was bought'));if(!(n.qty>0))return err(T('المرجو كتابة العدد','Enter how many'));if(!(n.amount>0)||!(n.sell>=0))return err(bad());
   const c=calc(),pool=n.from==='capital'?c.capital:n.from==='profit'?c.profit:c.saved(n.from.slice(2)),had=pool+(old&&old.from===n.from?old.amount:0);
@@ -444,7 +452,7 @@ function calcBox(){const f=$('#f'),q=num(f.qty.value),a=cents(f.amount.value),sl
 
 function capForm(pid,old){
  const dir=old&&old.amount<0?'minus':'plus';
- form(head(esc(pname(pid)))+`<label>${T('ماذا حدث؟','What happened?')}</label>${seg('dir',[['plus',T('زيادة مال','Adding money')],['minus',T('إنقاص مال','Taking money out')]],dir)}`+field(T('كم؟','How much?'),'amount',old?Math.abs(old.amount)/100:'',dec)+`<label>${T('في أي حساب؟','Which account?')}</label>${accSeg('acct',old?.acct||'cash')}`+dateBlock(old?.date)+field(T('ملاحظة (اختياري)','Note (optional)'),'note',old?.note),
+ form(head(esc(pname(pid)))+`<label>${T('ماذا حدث؟','What happened?')}</label>${seg('dir',[['plus',T('زيادة مال','Adding money')],['minus',T('إنقاص مال','Taking money out')]],dir)}`+field(T('كم؟','How much?'),'amount',old?Math.abs(old.amount)/100/FX():'',dec)+`<label>${T('في أي حساب؟','Which account?')}</label>${accSeg('acct',old?.acct||'cash')}`+dateBlock(old?.date)+field(T('ملاحظة (اختياري)','Note (optional)'),'note',old?.note),
  async d=>{const a=cents(d.amount);if(!(a>0))return err(bad());const v=d.dir==='minus'?-a:a,c=calc();
   if(v<0&&share(pid)-(old?old.amount:0)+v<0&&!await sure(T('السحب أكبر مما وضعه هذا الشريك.','This is more than this partner put in.')))return false;
   if(v<0&&c.capital-(old?old.amount:0)+v<0&&!await sure(T('السحب أكبر من الباقي من رأس المال.','This is more than the capital left.')))return false;
