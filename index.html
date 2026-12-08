@@ -70,7 +70,7 @@ svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.8;stroke
 #panel{background:var(--paper);width:100%;max-width:620px;max-height:92vh;overflow:auto;overscroll-behavior:contain;border-radius:24px 24px 0 0;padding:16px 16px 34px}
 .head{display:flex;justify-content:space-between;align-items:center;gap:8px}.head h1{font-size:20px}
 .err{background:#fbe3e0;color:#8a2a22;font-weight:700;border-radius:12px;padding:10px 12px;margin:10px 0}.err:empty{display:none}
-.combo{position:relative}.clist{margin-top:6px;background:#fff;border:1px solid var(--line);border-radius:14px;max-height:236px;overflow:auto;box-shadow:none;padding:4px}.copt{display:block;width:100%;text-align:start;padding:13px 14px;border-radius:10px;font-size:16px}.copt+.copt{margin-top:2px}.copt:active{background:var(--soft)}
+.combo{position:relative}.clist,.ddm{position:absolute;inset-inline:0;top:calc(100% + 4px);z-index:30;background:#fff;border:1px solid var(--line);border-radius:16px;max-height:230px;overflow:auto;box-shadow:0 14px 34px #17223b33;padding:4px}.clist[hidden],.ddm[hidden]{display:none}.copt,.ddi{display:flex;align-items:center;gap:8px;width:100%;text-align:start;padding:11px 14px;border-radius:10px;font-size:15.5px}.copt+.copt,.ddi+.ddi{border-top:1px solid #f1ebdc}.copt:active,.ddi:active{background:var(--soft)}.copt .ck,.ddi .ck{width:16px;color:var(--in);font-weight:700}.ddw{position:relative;margin-bottom:10px}.ddb{display:flex;justify-content:space-between;align-items:center;width:100%;background:#fff;border:1px solid var(--line);border-radius:14px;padding:11px 14px;font-size:15px}
 .ring{width:62px;height:62px;flex:none}.ring text{font-size:15px;font-weight:700;fill:var(--ink)}
 .goal{display:flex;gap:14px;align-items:center}.goal>div{flex:1;min-width:0}
 .mchips{display:flex;gap:6px;align-items:center;justify-content:space-between;margin-bottom:10px}
@@ -141,14 +141,14 @@ function warn(){const w=$('#warnbar');w.style.display=storageOK?'none':'block';w
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const latin=s=>String(s??'').replace(/[٠-٩]/g,d=>'٠١٢٣٤٥٦٧٨٩'.indexOf(d)).replace(/٫/g,'.');
 const num=v=>{const t=latin(v).replace(/[\s,٬]/g,'');return t===''?NaN:Number(t)};
-const FX=()=>S.cur==='old'?1:10;
+const FX=()=>false?1:10;
 const cents=v=>Math.round(num(v)*100*FX());
 const fmt=x=>x.toLocaleString('en-US',{maximumFractionDigits:2});
 const plain=c=>fmt(c/100/FX());
 const NEWN=()=>T('أوقية جديدة','MRU'),OLDN=()=>T('أوقية قديمة','MRO');
-const cur=()=>S.cur==='old'?OLDN():NEWN();
-const money=c=>`<bdi dir="ltr">${plain(c)}</bdi> ${cur()}<small class="old2"><bdi dir="ltr">${fmt(S.cur==='old'?c/1000:c/100)}</bdi> ${S.cur==='old'?NEWN():OLDN()}</small>`;
-const txt=c=>plain(c)+' '+cur()+' ('+fmt(S.cur==='old'?c/1000:c/100)+' '+(S.cur==='old'?NEWN():OLDN())+')';
+const cur=()=>false?OLDN():NEWN();
+const money=c=>`<bdi dir="ltr">${plain(c)}</bdi> ${cur()}<small class="old2"><bdi dir="ltr">${fmt(false?c/1000:c/100)}</bdi> ${false?NEWN():OLDN()}</small>`;
+const txt=c=>plain(c)+' '+cur()+' ('+fmt(false?c/1000:c/100)+' '+(false?NEWN():OLDN())+')';
 const uid=()=>'x'+(S.seq++)+'-'+Date.now().toString(36)+Math.random().toString(36).slice(2,5);
 const iso=d=>new Date(d-d.getTimezoneOffset()*6e4).toISOString().slice(0,10);
 const today=()=>iso(new Date());
@@ -242,14 +242,16 @@ function home(c){
  ${c.clients>0||c.owedAll>0?`<div class="two" style="margin-top:10px">${c.clients>0?`<button class="mini" data-do="open" style="background:#f8e7e4;border-color:#e3b3ad"><small style="color:#8a2a22">${T('باقي عند الزبائن (لم يدفعوه بعد)','Clients still owe us')}</small><b class="neg">${money(c.clients)}</b></button>`:'<div></div>'}${c.owedAll>0?`<button class="mini" data-tab="ppl" style="background:#f8e7e4;border-color:#e3b3ad"><small style="color:#8a2a22">${T('علينا للشركاء','We owe partners')}</small><b class="neg">${money(c.owedAll)}</b></button>`:'<div></div>'}</div>`:''}
  <div class="card" style="margin-top:14px"><h3>${T('أين ذهب المال','Where it went')}<small>${T('هذا الشهر','this month')}</small></h3>${rows.length?bars(rows,ms.s):`<div class="empty">${T('لم نصرف شيئاً هذا الشهر','Nothing spent this month')}</div>`}${lim}</div>
  <div class="card"><h3>${T('آخر العمليات','Latest')}<small>${T('الكل في السجل','all in List')}</small></h3>${sorted(S.ops).slice(0,5).map(row).join('')||`<div class="empty">${T('لا يوجد شيء بعد','Nothing yet')}</div>`}</div>`}
+let ddOpen=false;
 function logHTML(){
- const types=[['',T('الكل','All')],['in',T('دخل','Earned')],['out',T('صرف','Spent')],['moves',T('حركات المال','Money moves')],['open',T('طلبات لم تكتمل','Open orders')]];
+ const types=[['',T('الكل','All')],['in',T('دخل','Earned')],['out',T('صرف','Spent')],['moves',T('الشركاء والنقل','Partners & transfers')],['open',T('طلبات لم تكتمل','Open orders')]];
  const cats=F.type==='out'?allCats():F.type==='in'?S.itypes:[];
  const nm=k=>F.type==='in'?k:catName(k);
  return `<input data-q placeholder="${T('بحث: اسم، زبون، هاتف، مبلغ','Search: name, client, phone, amount')}" value="${esc(F.q)}">
  <div class="mchips" style="margin-top:12px"><button class="round" data-mon="-1">${ic(LANG==='ar'?'next':'prev')}</button><b>${F.month?mLabel(F.month):T('كل الوقت','All time')}</b><button class="round" data-mon="1">${ic(LANG==='ar'?'prev':'next')}</button></div>
  <div class="chips" style="margin-bottom:10px">${types.map(([k,t])=>`<button class="chip ${F.type===k?'on':''}" data-ftype="${k}">${t}</button>`).join('')}<button class="chip ${F.month?'':'on'}" data-do="allmonths">${T('كل الوقت','All time')}</button></div>
- ${cats.length?`<div class="chips" style="margin-bottom:10px">${cats.map(k=>`<button class="chip ${F.cat===k?'on':''}" data-fcat="${esc(k)}">${esc(nm(k))}</button>`).join('')}</div>`:''}
+ ${cats.length?`<div class="ddw"><button class="ddb" data-dd="1"><span>${F.type==='in'?T('نوع الدخل','Type'):T('الفئة','Category')}: <b>${F.cat?esc(nm(F.cat)):T('الكل','All')}</b></span><span>▾</span></button><div class="ddm" ${ddOpen?'':'hidden'}><button class="ddi" data-fcat=""><span class="ck">${F.cat?'':'✓'}</span>${T('الكل','All')}</button>${cats.map(k=>`<button class="ddi" data-fcat="${esc(k)}"><span class="ck">${F.cat===k?'✓':''}</span>${esc(nm(k))}</button>`).join('')}</div></div>`:''}
+ <button class="btn alt" data-do="pdflog" style="margin:0 0 10px">${T('تنزيل PDF لما يظهر هنا','Download PDF of what is shown')}</button>
  <div id="logres"></div>`}
 function logFiltered(){
  const w=norm(F.q).split(/\s+/).filter(Boolean);
@@ -268,7 +270,7 @@ function accHTML(c){
  return `<div class="hero"><small>${T('كل المال في الحسابات','Total in all accounts')}</small><div class="big serif">${money(tot)}</div>${sum(Object.values(c.res))>0?`<div class="sub"><span>${T('منه محجوز للأهداف','Of which reserved for goals')}: ${money(sum(Object.values(c.res)))}</span><span>${T('المتاح','Available')}: ${money(tot-sum(Object.values(c.res)))}</span></div>`:''}</div>
  <div class="chips" style="margin-bottom:10px"><button class="chip ${F2.sub==='now'?'on':''}" data-asub="now">${T('أين المال الآن','Where the money is')}</button><button class="chip ${F2.sub==='moves'?'on':''}" data-asub="moves">${T('عمليات النقل','Transfers')}</button></div>
  <input data-aq placeholder="${T('بحث باسم الحساب','Search by account name')}" value="${esc(F2.q)}">
- <button class="btn" data-do="move">${T('نقل مال بين الحسابات','Move money between accounts')}</button>
+ <div class="two"><button class="btn" style="margin:0" data-do="move">${T('نقل مال بين الحسابات','Move money between accounts')}</button><button class="btn alt" style="margin:0" data-do="pdfacc">${T('تنزيل PDF','Download PDF')}</button></div>
  <div id="accres" style="margin-top:12px"></div>`}
 function drawAcc(){const c=calc(),q=norm(F2.q).trim(),hit=k=>!q||norm(payName(k)).includes(q)||PAYHAY(k).split(/\s+/).some(w=>w.startsWith(q));
  if(F2.sub==='now'){const ac=Object.entries(c.accts).filter(([k,v])=>v!==0&&hit(k)).sort((a,b)=>b[1]-a[1]);
@@ -379,10 +381,10 @@ const comboF=(name,src,v)=>`<div class="combo"><input name="${name}" data-combo=
 function comboShow(inp,all){const box=inp.nextElementSibling,q=norm(inp.value).trim(),src=inp.dataset.src;let items=src==='cat'?allCats().map(k=>[k,catName(k)]):src==='svc'?S.itypes.map(x=>[x,x]):payList();
  const m=all||!q?items:items.filter(([k,n])=>(src?norm(n)+' '+norm(k):PAYHAY(k)).split(/\s+/).some(w=>w.startsWith(q)));
  const exact=items.some(([k,n])=>norm(n)===q||norm(k)===q);
- box.innerHTML=m.map(([k,n])=>`<button type="button" class="copt" data-cv="${esc(n)}">${esc(n)}</button>`).join('')+(q&&!all&&!exact?`<button type="button" class="copt" data-cv="${esc(inp.value.trim())}" style="color:var(--in);font-weight:700">+ ${T('إضافة','Add')} «${esc(inp.value.trim())}»</button>`:'');
+ const cur0=norm(inp.value).trim();box.innerHTML=m.map(([k,n])=>`<button type="button" class="copt" data-cv="${esc(n)}"><span class="ck">${all&&cur0&&norm(n)===cur0?'✓':''}</span>${esc(n)}</button>`).join('')+(src&&all?`<button type="button" class="copt" data-cnew="1" style="color:var(--in);font-weight:700"><span class="ck"></span>+ ${src==='cat'?T('فئة جديدة','New category'):T('نوع جديد','New type')}</button>`:'')+(q&&!all&&!exact?`<button type="button" class="copt" data-cv="${esc(inp.value.trim())}" style="color:var(--in);font-weight:700">+ ${T('إضافة','Add')} «${esc(inp.value.trim())}»</button>`:'');
  box.hidden=!box.innerHTML;if(!box.hidden)box.scrollIntoView({block:'nearest'})}
-function comboPick(btn){const box=btn.parentElement,inp=box.previousElementSibling;inp.value=btn.dataset.cv;box.hidden=true;inp.blur()}
-document.addEventListener('focusin',e=>{if(e.target.dataset&&e.target.dataset.combo){e.target.select();comboShow(e.target,true)}});
+function comboPick(btn){const box=btn.parentElement,inp=box.previousElementSibling;box.hidden=true;if(btn.dataset.cnew){inp.value='';inp.dataset.skip=1;inp.placeholder=T('اكتبوا الاسم الجديد','Type the new name');setTimeout(()=>inp.focus(),0);return}inp.value=btn.dataset.cv;inp.blur()}
+document.addEventListener('focusin',e=>{if(e.target.dataset&&e.target.dataset.combo){if(e.target.dataset.skip){delete e.target.dataset.skip;return}e.target.select();comboShow(e.target,true)}});
 document.addEventListener('focusout',e=>{if(e.target.dataset&&e.target.dataset.combo){const b=e.target.nextElementSibling;setTimeout(()=>{if(b)b.hidden=true},250)}});
 document.addEventListener('pointerdown',e=>{const b=e.target.closest&&e.target.closest('.copt');if(b){e.preventDefault();comboPick(b)}});
 let pickName='';
@@ -526,11 +528,11 @@ function splitRecForm(r){form(head(T('تسجيل القسمة','Record the share
  async d=>{const c=calc(),ab=(c.accts[d.acct||'cash']||0)-Math.max(0,c.res[d.acct||'cash']||0);if(r.total>ab&&!await sure(T('الحساب لا يحتوي هذا المبلغ: ','This account does not hold that amount: ')+payName(d.acct)+'.'))return false;
   S.ops.push({id:uid(),type:'split',acct:d.acct,amount:r.total,parts:r.rows.map(x=>({id:x.p.id,name:x.p.name,amount:x.amt})),date:today(),note:''});S.partners.forEach(p=>p.orders=0);S.share.profit='';S.share.acct=d.acct})}
 function addMenu(){openSheet(head(T('ماذا حدث؟','What happened?'))+`<div class="two" style="margin-top:14px"><button class="btn grn" style="margin:0" data-do="earn">+ ${T('دخل','Earned')}</button><button class="btn" style="margin:0" data-do="spend">− ${T('صرف','Spent')}</button></div><button class="btn alt" data-do="refund">${T('أرجعنا مالاً لزبون','Refund a client')}</button>`)}
-function settings(){openSheet(head(T('الإعدادات','Settings'))+`<button class="btn alt" data-do="paysettings">${T('طرق الدفع','Payment methods')}</button><button class="btn alt" data-do="cur">${T('العملة الأساسية: ','Main currency: ')}${S.cur==='old'?OLDN():NEWN()}</button><button class="btn alt" data-do="limit">${T('الحد الشهري للصرف','Monthly spending limit')}${S.limit?': '+plain(S.limit):''}</button>${S.ops.some(o=>o.demo)?`<button class="btn alt" data-do="cleardemo">${T('امسحي الأمثلة التجريبية','Clear the sample data')}</button>`:''}<button class="btn" data-do="pdf">${T('تنزيل تقرير PDF','Download PDF report')}</button><button class="btn alt" data-do="backup">${T('حفظ نسخة من كل البيانات','Save a copy of all data')}</button><button class="btn alt" data-do="restore">${T('استرجاع نسخة','Restore a copy')}</button><input type="file" id="file" accept=".json" hidden>${USER?`<div class="note"><b>${esc(USER.email)}</b><br><span id="syncline">${syncText()}</span></div>${USER.email===OWNER?`<button class="btn alt" data-do="users">${T('من يستطيع الدخول؟','Who can sign in?')}</button>`:''}<button class="btn alt" data-do="logout">${T('تسجيل الخروج','Sign out')}</button>`:`<div class="note">${T('غير مسجّل الدخول.','Not signed in.')}</div>`}`)}
+function settings(){openSheet(head(T('الإعدادات','Settings'))+`<button class="btn alt" data-do="paysettings">${T('طرق الدفع','Payment methods')}</button><button class="btn alt" data-do="limit">${T('الحد الشهري للصرف','Monthly spending limit')}${S.limit?': '+plain(S.limit):''}</button>${S.ops.some(o=>o.demo)?`<button class="btn alt" data-do="cleardemo">${T('امسحي الأمثلة التجريبية','Clear the sample data')}</button>`:''}<button class="btn" data-do="pdf">${T('تنزيل تقرير PDF','Download PDF report')}</button><button class="btn alt" data-do="backup">${T('حفظ نسخة من كل البيانات','Save a copy of all data')}</button><button class="btn alt" data-do="restore">${T('استرجاع نسخة','Restore a copy')}</button><input type="file" id="file" accept=".json" hidden>${USER?`<div class="note"><b>${esc(USER.email)}</b><br><span id="syncline">${syncText()}</span></div>${USER.email===OWNER?`<button class="btn alt" data-do="users">${T('من يستطيع الدخول؟','Who can sign in?')}</button>`:''}<button class="btn alt" data-do="logout">${T('تسجيل الخروج','Sign out')}</button>`:`<div class="note">${T('غير مسجّل الدخول.','Not signed in.')}</div>`}`)}
 
 /* ---------- PDF ---------- */
 const loadImg=s=>new Promise(ok=>{const i=new Image();i.onload=()=>ok(i);i.onerror=()=>ok(null);i.src=s});
-async function reportPages(){
+async function reportPages(spec){spec=spec||{};
  const W=1240,H=1754,M=70,rtl=LANG==='ar',pages=[];let c,x,y;
  const font=(s,b)=>x.font=`${b?'700 ':''}${s}px -apple-system,"Segoe UI",Tahoma,"Noto Naskh Arabic",sans-serif`;
  function page(){c=document.createElement('canvas');c.width=W;c.height=H;x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,W,H);x.direction=rtl?'rtl':'ltr';x.textBaseline='middle';pages.push(c);y=M}
@@ -539,17 +541,34 @@ async function reportPages(){
  const wrap=(t,w)=>{const out=[];let l='';for(const word of String(t).split(/\s+/)){let k=word;while(x.measureText(k).width>w){let n=k.length;while(n>1&&x.measureText(k.slice(0,n)).width>w)n--;if(l){out.push(l);l=''}out.push(k.slice(0,n));k=k.slice(n)}const s=l?l+' '+k:k;if(x.measureText(s).width>w){out.push(l);l=k}else l=s}if(l)out.push(l);return out};
  function section(t){room(170);y+=26;x.fillStyle='#17223b';x.fillRect(M,y,W-2*M,56);font(28,true);text(t,20,y+30,'#fff');y+=74}
  function line(label,value,bold){room(48);font(27,bold);text(label,20,y+22);text(value,20,y+22,'#17223b',true);x.fillStyle='#e6dfcf';x.fillRect(M,y+46,W-2*M,2);y+=52}
+ async function entries(ops){let last='';for(const o of sorted(ops)){if(o.date!==last){last=o.date;room(120);y+=10;x.fillStyle='#ece4d2';x.fillRect(M,y,W-2*M,46);font(25,true);text(o.date,16,y+24,'#17223b');y+=54}await entry(o)}}
  async function entry(o){const m=meta(o),img=PHOTOS[o.id]?await loadImg(PHOTOS[o.id]):null,off=img?160:20,w=W-2*M-off-290;
-  font(27,true);const a=wrap(m.title,w);font(22);const b=wrap(m.subs.join(' · '),w),h=Math.max(a.length*38+b.length*32+20,img?150:0);room(h+8);
+  font(27,true);const a=wrap(m.title,w);font(22);const b=wrap(m.subs.filter(t=>t!==o.date).join(' · '),w),h=Math.max(a.length*38+b.length*32+20,img?150:0);room(h+8);
   if(img){const k=Math.min(125/img.width,125/img.height),iw=img.width*k,ih=img.height*k;x.drawImage(img,rtl?W-M-10-iw:M+10,y+10,iw,ih)}
   let yy=y+26;font(27,true);for(const l of a){text(l,off,yy);yy+=38}font(22);for(const l of b){text(l,off,yy,'#6d7280');yy+=32}
   font(27,true);text(m.sign+' '+txt(m.amt),20,y+26,m.cls==='pos'?'#1d7a55':m.cls==='neg'?'#b23b3b':'#6d7280',true);x.fillStyle='#e6dfcf';x.fillRect(M,y+h,W-2*M,2);y+=h+8}
+const acctOps=k=>{const n=o=>o.acct||'cash';return S.ops.filter(o=>(o.type==='cap'&&n(o)===k)||((o.type==='in'||o.type==='refund')&&(o.pay||'cash')===k)||(o.type==='out'&&n(o)===k)||(o.type==='split'&&n(o)===k)||(o.type==='repay'&&k==='cash')||(o.type==='move'&&((o.a1||'cash')===k||(o.a2||'cash')===k)))};
+ const head1=(t,sub)=>{page();font(44,true);text(t,0,y+20);y+=60;font(24);text(sub||today(),0,y+14,'#6d7280');y+=34};
+ if(spec.kind==='accounts'){const k=calc(),tot=sum(Object.values(k.accts)),rs=sum(Object.values(k.res));
+  head1(T('كشف الحسابات','Accounts statement'),today());
+  section(T('المجموع','Total'));line(T('كل المال في الحسابات','Total in all accounts'),txt(tot),true);if(rs>0){line(T('منه محجوز للأهداف','Reserved for goals'),txt(rs));line(T('المتاح','Available'),txt(tot-rs))}
+  const keys=[...new Set([...Object.keys(k.accts),...S.ops.flatMap(o=>[o.acct,o.pay,o.a1,o.a2].filter(Boolean)),'cash'])].filter(a=>(k.accts[a]||0)!==0||acctOps(a).length).sort((p,q)=>(k.accts[q]||0)-(k.accts[p]||0));
+  section(T('كل حساب','Each account'));keys.forEach(a=>line(payName(a),txt(k.accts[a]||0)));
+  for(const a of keys){section(payName(a)+' — '+txt(k.accts[a]||0));const ops=acctOps(a);if(!ops.length){line(T('لا توجد عمليات','No entries'),'')}await entries(ops)}
+  return pages}
+ if(spec.kind==='log'){const a=sorted(logFiltered()),e=sum(a.filter(o=>o.type==='in').map(o=>o.amount))-sum(a.filter(o=>o.type==='refund').map(o=>o.amount)),sp=sum(a.filter(o=>o.type==='out').map(o=>o.amount));
+  const tl={'':T('الكل','All'),in:T('دخل','Earned'),out:T('صرف','Spent'),moves:T('الشركاء والنقل','Partners & transfers'),open:T('طلبات لم تكتمل','Open orders')};
+  head1(T('تقرير السجل','Log report'),today());
+  section(T('ما اخترناه','Filters'));line(T('النوع','Type'),tl[F.type]||T('الكل','All'));line(T('الفترة','Period'),F.month?mLabel(F.month):T('كل الوقت','All time'));if(F.cat)line(F.type==='in'?T('نوع الدخل','Earning type'):T('الفئة','Category'),F.type==='in'?F.cat:catName(F.cat));if(F.q.trim())line(T('البحث','Search'),F.q.trim());
+  section(T('المجموع','Totals'));line(T('عدد العمليات','Number of entries'),String(a.length));line(T('دخل','Earned'),txt(e));line(T('صرف','Spent'),txt(sp));
+  section(T('العمليات','Entries'));if(!a.length)line(T('لا يوجد شيء','Nothing here'),'');await entries(a);
+  return pages}
  page();const k=calc();font(44,true);text(T('دفتر مالي — التقرير','Money Book — Report'),0,y+20);y+=60;font(24);text(today(),0,y+14,'#6d7280');y+=34;
  section(T('الملخص','Summary'));line(T('المال الموجود الآن','Money we have now'),txt(k.cash),true);line(T('الباقي من رأس المال','Capital left'),txt(k.capital));line(T('الأرباح الموجودة','Profit now'),txt(k.profit));line(T('كل ما دخل','All money earned'),txt(k.income));line(T('أرباح قسمناها','Profit shared'),txt(k.split));if(k.clients)line(T('باقي عند الزبائن','Clients still owe'),txt(k.clients));if(k.owedAll)line(T('علينا للشركاء','We owe partners'),txt(k.owedAll));
  section(T('أين المال','Where the money is'));Object.entries(k.accts).filter(x=>x[1]).forEach(([a,v])=>line(payName(a),txt(v)));
  section(T('الشركاء (رأس المال)','Partners (capital)'));for(const p of S.partners)line(p.name+(p.works?'':' ('+T('لا يعمل','not working')+')'),txt(share(p.id)));
  const cats={};S.ops.filter(o=>o.type==='out').forEach(o=>cats[o.cat]=(cats[o.cat]||0)+o.amount);section(T('أين ذهب المال','Where the money went'));Object.entries(cats).sort((a,b)=>b[1]-a[1]).forEach(([k,v])=>line(catName(k),txt(v)));
- section(T('كل العمليات','All entries'));for(const o of sorted(S.ops))await entry(o);
+ section(T('كل العمليات','All entries'));await entries(S.ops);
  return pages}
 function makePDF(pages){
  const en=new TextEncoder(),parts=[],offs=[];let len=0;const add=d=>{const b=typeof d==='string'?en.encode(d):d;parts.push(b);len+=b.length};
@@ -605,7 +624,8 @@ document.addEventListener('click',async e=>{
  else if(d.paytog!==undefined){const i=S.payHide.indexOf(d.paytog);if(i<0)S.payHide.push(d.paytog);else S.payHide.splice(i,1);b.classList.toggle('on',i>=0);save()}
  else if(d.seg!==undefined){const g=b.parentElement;g.querySelectorAll('.chip').forEach(x=>x.classList.toggle('on',x===b));g.querySelector('input').value=d.seg;applyWhen();const ff=$('#f');if(ff&&ff.dataset.fresh&&g.querySelector('input').name==='cat'){const dv=d.seg==='tools'?'capital':'profit',fi=ff.elements.from;if(fi.value==='capital'||fi.value==='profit'){fi.value=dv;fi.parentElement.querySelectorAll('.chip').forEach(x=>x.classList.toggle('on',x.dataset.seg===dv))}}}
  else if(d.ftype!==undefined){F.type=d.ftype;F.cat='';render()}
- else if(d.fcat!==undefined){F.cat=F.cat===d.fcat?'':d.fcat;render()}
+ else if(d.dd!==undefined){ddOpen=!ddOpen;render()}
+ else if(d.fcat!==undefined){F.cat=d.fcat;ddOpen=false;render()}
  else if(d.mon){F.month=shiftM(F.month||today().slice(0,7),+d.mon);render()}
  else if(w==='allmonths'){F.month=F.month?'':today().slice(0,7);render()}
  else if(w==='open'){F.type='open';F.month='';tab='log';render()}
@@ -620,10 +640,10 @@ document.addEventListener('click',async e=>{
  else if(w==='nopic'){pending=null;showPhoto(null);$('#pic').value=''}
  else if(w==='copysplit')copySplit();
  else if(w==='recsplit'){const c=calc(),pf=shareProfit(c),r=shareCalc(pf);if(r.warns.length||!(pf>0)||r.total<=0)return;splitRecForm(r)}
+ else if(w==='pdfacc'||w==='pdflog'){toast(T('نجهز الملف...','Preparing...'));try{download('daftar-'+(w==='pdfacc'?'accounts':'log')+'-'+today()+'.pdf',makePDF(await reportPages({kind:w==='pdfacc'?'accounts':'log'})))}catch(x){await ask(T('تعذر صنع الملف','Could not make the file'),T('حسناً','OK'),T('إغلاق','Close'))}}
  else if(w==='pdf'){toast(T('نجهز الملف...','Preparing...'));try{download('daftar-'+today()+'.pdf',makePDF(await reportPages()))}catch(x){await ask(T('تعذر صنع الملف','Could not make the file'),T('حسناً','OK'),T('إغلاق','Close'))}}
  else if(w==='backup')download('daftar-backup-'+today()+'.json',new Blob([JSON.stringify({...S,photos:PHOTOS})],{type:'application/json'}));
  else if(w==='restore')$('#file').click();
- else if(w==='cur'){S.cur=S.cur==='old'?'new':'old';save();shut();render();toast(T('أصبحت العملة الأساسية: ','Main currency: ')+cur())}
  else if(w==='logout')doLogout();else if(w==='users')usersForm();
  else if(d.mode!==undefined){S.share.mode=+d.mode;save();render()}
  else if(d.capp){S.share.cap=+d.capp;save();render()}
