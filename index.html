@@ -108,6 +108,7 @@ main{padding-top:calc(12px + env(safe-area-inset-top))!important}
 #panel input,#panel select{padding:10px 12px!important}
 #panel .chip{padding:6px 12px!important;font-size:13.5px!important}
 #panel .entry{padding:8px 10px!important}
+.clist,.ddm{overscroll-behavior:contain;touch-action:pan-y;-webkit-overflow-scrolling:touch}.copt{min-height:44px}
 </style>
 </head>
 <body>
@@ -270,7 +271,7 @@ function accHTML(c){
  return `<div class="hero"><small>${T('كل المال في الحسابات','Total in all accounts')}</small><div class="big serif">${money(tot)}</div>${sum(Object.values(c.res))>0?`<div class="sub"><span>${T('منه محجوز للأهداف','Of which reserved for goals')}: ${money(sum(Object.values(c.res)))}</span><span>${T('المتاح','Available')}: ${money(tot-sum(Object.values(c.res)))}</span></div>`:''}</div>
  <div class="chips" style="margin-bottom:10px"><button class="chip ${F2.sub==='now'?'on':''}" data-asub="now">${T('أين المال الآن','Where the money is')}</button><button class="chip ${F2.sub==='moves'?'on':''}" data-asub="moves">${T('عمليات النقل','Transfers')}</button></div>
  <input data-aq placeholder="${T('بحث باسم الحساب','Search by account name')}" value="${esc(F2.q)}">
- <div class="two"><button class="btn" style="margin:0" data-do="move">${T('نقل مال بين الحسابات','Move money between accounts')}</button><button class="btn alt" style="margin:0" data-do="pdfacc">${T('تنزيل PDF','Download PDF')}</button></div>
+ <div style="height:14px"></div><div class="two"><button class="btn" style="margin:0" data-do="move">${T('نقل مال بين الحسابات','Move money between accounts')}</button><button class="btn alt" style="margin:0" data-do="pdfacc">${T('تنزيل PDF لما يظهر','Download PDF of what is shown')}</button></div>
  <div id="accres" style="margin-top:12px"></div>`}
 function drawAcc(){const c=calc(),q=norm(F2.q).trim(),hit=k=>!q||norm(payName(k)).includes(q)||PAYHAY(k).split(/\s+/).some(w=>w.startsWith(q));
  if(F2.sub==='now'){const ac=Object.entries(c.accts).filter(([k,v])=>v!==0&&hit(k)).sort((a,b)=>b[1]-a[1]);
@@ -278,7 +279,7 @@ function drawAcc(){const c=calc(),q=norm(F2.q).trim(),hit=k=>!q||norm(payName(k)
  else{const a=S.ops.filter(o=>o.type==='move'&&(!q||hit(o.a1||'cash')||hit(o.a2||'cash')));$('#accres').innerHTML=list(a)}}
 function acctView(k){const c=calc(),n=o=>o.acct||'cash';
  const ops=S.ops.filter(o=>(o.type==='cap'&&n(o)===k)||((o.type==='in'||o.type==='refund')&&(o.pay||'cash')===k)||(o.type==='out'&&n(o)===k)||(o.type==='split'&&n(o)===k)||(o.type==='repay'&&k==='cash')||(o.type==='move'&&((o.a1||'cash')===k||(o.a2||'cash')===k)));
- openSheet(head(esc(payName(k)))+`<div class="hero" style="margin-top:12px"><small>${T('الموجود في هذا الحساب','In this account')}</small><div class="big serif">${money(c.accts[k]||0)}</div></div><button class="btn" data-movefrom="${esc(k)}">${T('نقل مال من هذا الحساب أو إليه','Move money from or to this account')}</button><h2>${T('كل ما دخل وخرج','Everything in and out')}</h2>${list(ops)}`)}
+ openSheet(head(esc(payName(k)))+`<div class="hero" style="margin-top:12px"><small>${T('الموجود في هذا الحساب','In this account')}</small><div class="big serif">${money(c.accts[k]||0)}</div></div><div class="two"><button class="btn" style="margin:0" data-movefrom="${esc(k)}">${T('نقل مال من هذا الحساب أو إليه','Move money from or to this account')}</button><button class="btn alt" style="margin:0" data-do="pdfone" data-k="${esc(k)}">${T('تنزيل PDF لهذا الحساب','Download PDF of this account')}</button></div><h2>${T('كل ما دخل وخرج','Everything in and out')}</h2>${list(ops)}`)}
 function pplHTML(c){
  return `<div class="card"><h3>${T('رأس المال','Capital')}</h3>${[[T('ما وضعه الشركاء','Put in by partners'),c.capIn],[T('اشترينا منه','Spent from it'),c.buyCap],[T('رجع إليه من مواد الطلبات','Back from order materials'),c.costBack]].filter((x,i)=>i<2||x[1]).map(([t,v])=>`<div class="head" style="padding:3px 0"><span>${t}</span><span>${money(v)}</span></div>`).join('')}<div class="head" style="padding:6px 0 0;font-weight:700;font-size:18px"><span>${T('الباقي','Left')}</span><span>${money(c.capital)}</span></div></div>
  <h2>${T('الشركاء','Partners')} (${S.partners.length})</h2>
@@ -381,12 +382,17 @@ const comboF=(name,src,v)=>`<div class="combo"><input name="${name}" data-combo=
 function comboShow(inp,all){const box=inp.nextElementSibling,q=norm(inp.value).trim(),src=inp.dataset.src;let items=src==='cat'?allCats().map(k=>[k,catName(k)]):src==='svc'?S.itypes.map(x=>[x,x]):payList();
  const m=all||!q?items:items.filter(([k,n])=>(src?norm(n)+' '+norm(k):PAYHAY(k)).split(/\s+/).some(w=>w.startsWith(q)));
  const exact=items.some(([k,n])=>norm(n)===q||norm(k)===q);
- const cur0=norm(inp.value).trim();box.innerHTML=m.map(([k,n])=>`<button type="button" class="copt" data-cv="${esc(n)}"><span class="ck">${all&&cur0&&norm(n)===cur0?'✓':''}</span>${esc(n)}</button>`).join('')+(src&&all?`<button type="button" class="copt" data-cnew="1" style="color:var(--in);font-weight:700"><span class="ck"></span>+ ${src==='cat'?T('فئة جديدة','New category'):T('نوع جديد','New type')}</button>`:'')+(q&&!all&&!exact?`<button type="button" class="copt" data-cv="${esc(inp.value.trim())}" style="color:var(--in);font-weight:700">+ ${T('إضافة','Add')} «${esc(inp.value.trim())}»</button>`:'');
+ const cur0=norm(inp.value).trim();box.innerHTML=(src&&all?`<button type="button" class="copt" data-cnew="1" style="color:var(--in);font-weight:700"><span class="ck"></span>+ ${src==='cat'?T('فئة جديدة','New category'):T('نوع جديد','New type')}</button>`:'')+m.map(([k,n])=>`<button type="button" class="copt" data-cv="${esc(n)}"><span class="ck">${all&&cur0&&norm(n)===cur0?'✓':''}</span>${esc(n)}</button>`).join('')+(q&&!all&&!exact?`<button type="button" class="copt" data-cv="${esc(inp.value.trim())}" style="color:var(--in);font-weight:700">+ ${T('إضافة','Add')} «${esc(inp.value.trim())}»</button>`:'');
  box.hidden=!box.innerHTML;if(!box.hidden)box.scrollIntoView({block:'nearest'})}
 function comboPick(btn){const box=btn.parentElement,inp=box.previousElementSibling;box.hidden=true;if(btn.dataset.cnew){inp.value='';inp.dataset.skip=1;inp.placeholder=T('اكتبوا الاسم الجديد','Type the new name');setTimeout(()=>inp.focus(),0);return}inp.value=btn.dataset.cv;inp.blur()}
 document.addEventListener('focusin',e=>{if(e.target.dataset&&e.target.dataset.combo){if(e.target.dataset.skip){delete e.target.dataset.skip;return}e.target.select();comboShow(e.target,true)}});
-document.addEventListener('focusout',e=>{if(e.target.dataset&&e.target.dataset.combo){const b=e.target.nextElementSibling;setTimeout(()=>{if(b)b.hidden=true},250)}});
-document.addEventListener('pointerdown',e=>{const b=e.target.closest&&e.target.closest('.copt');if(b){e.preventDefault();comboPick(b)}});
+document.addEventListener('focusout',e=>{if(e.target.dataset&&e.target.dataset.combo){const b=e.target.nextElementSibling;setTimeout(()=>{if(b&&!cTouch)b.hidden=true},250)}});
+let cTouch=null;
+document.addEventListener('pointerdown',e=>{const t=e.target,b=t.closest&&t.closest('.copt');
+ if(b){cTouch={b,x:e.clientX,y:e.clientY};if(e.pointerType==='mouse')e.preventDefault();return}
+ if(!(t.closest&&t.closest('.combo')))document.querySelectorAll('.clist').forEach(l=>l.hidden=true)});
+document.addEventListener('pointerup',e=>{const c=cTouch;if(!c)return;cTouch=null;if(Math.abs(e.clientX-c.x)<10&&Math.abs(e.clientY-c.y)<10)comboPick(c.b)});
+document.addEventListener('pointercancel',()=>{cTouch=null});
 let pickName='';
 const PAYHAY=k=>{const p=PAYS.find(x=>x[0]===k);return norm(p?p[0]+' '+p[1]+' '+p[2]:k)};
 function drawPick(q){const f=$('#f'),cur=f?f.elements[pickName].value:'',nq=norm(q).trim();let items=payList();if(cur&&!items.some(x=>x[0]===cur))items.push([cur,payName(cur)]);
@@ -549,10 +555,13 @@ async function reportPages(spec){spec=spec||{};
   font(27,true);text(m.sign+' '+txt(m.amt),20,y+26,m.cls==='pos'?'#1d7a55':m.cls==='neg'?'#b23b3b':'#6d7280',true);x.fillStyle='#e6dfcf';x.fillRect(M,y+h,W-2*M,2);y+=h+8}
 const acctOps=k=>{const n=o=>o.acct||'cash';return S.ops.filter(o=>(o.type==='cap'&&n(o)===k)||((o.type==='in'||o.type==='refund')&&(o.pay||'cash')===k)||(o.type==='out'&&n(o)===k)||(o.type==='split'&&n(o)===k)||(o.type==='repay'&&k==='cash')||(o.type==='move'&&((o.a1||'cash')===k||(o.a2||'cash')===k)))};
  const head1=(t,sub)=>{page();font(44,true);text(t,0,y+20);y+=60;font(24);text(sub||today(),0,y+14,'#6d7280');y+=34};
- if(spec.kind==='accounts'){const k=calc(),tot=sum(Object.values(k.accts)),rs=sum(Object.values(k.res));
-  head1(T('كشف الحسابات','Accounts statement'),today());
-  section(T('المجموع','Total'));line(T('كل المال في الحسابات','Total in all accounts'),txt(tot),true);if(rs>0){line(T('منه محجوز للأهداف','Reserved for goals'),txt(rs));line(T('المتاح','Available'),txt(tot-rs))}
-  const keys=[...new Set([...Object.keys(k.accts),...S.ops.flatMap(o=>[o.acct,o.pay,o.a1,o.a2].filter(Boolean)),'cash'])].filter(a=>(k.accts[a]||0)!==0||acctOps(a).length).sort((p,q)=>(k.accts[q]||0)-(k.accts[p]||0));
+ if(spec.kind==='accounts'&&!spec.only&&F2.sub==='moves'){const q=norm(F2.q).trim(),hit=a=>!q||norm(payName(a)).includes(q)||PAYHAY(a).split(/\s+/).some(w=>w.startsWith(q)),a=S.ops.filter(o=>o.type==='move'&&(!q||hit(o.a1||'cash')||hit(o.a2||'cash')));
+  head1(T('عمليات النقل بين الحسابات','Transfers between accounts'),today());section(T('المجموع','Total'));line(T('عدد العمليات','Number of entries'),String(a.length));line(T('مجموع المنقول','Total moved'),txt(sum(a.map(o=>o.amount))));section(T('العمليات','Entries'));if(!a.length)line(T('لا يوجد شيء','Nothing here'),'');await entries(a);return pages}
+ if(spec.kind==='accounts'){const k=calc(),q=spec.only?'':norm(F2.q).trim(),hit=a=>spec.only?a===spec.only:(!q||norm(payName(a)).includes(q)||PAYHAY(a).split(/\s+/).some(w=>w.startsWith(q)));
+  const keys=[...new Set([...Object.keys(k.accts),...S.ops.flatMap(o=>[o.acct,o.pay,o.a1,o.a2].filter(Boolean)),'cash'])].filter(a=>hit(a)&&((k.accts[a]||0)!==0||acctOps(a).length||spec.only===a)).sort((p,q)=>(k.accts[q]||0)-(k.accts[p]||0));
+  const tot=sum(keys.map(a=>k.accts[a]||0)),rs=sum(keys.map(a=>k.res[a]||0));
+  head1(spec.only?payName(spec.only):T('كشف الحسابات','Accounts statement'),today());
+  section(T('المجموع','Total'));line(spec.only||q?T('المال في ما اخترناه','Money in the chosen account(s)'):T('كل المال في الحسابات','Total in all accounts'),txt(tot),true);if(rs>0){line(T('منه محجوز للأهداف','Reserved for goals'),txt(rs));line(T('المتاح','Available'),txt(tot-rs))}
   section(T('كل حساب','Each account'));keys.forEach(a=>line(payName(a),txt(k.accts[a]||0)));
   for(const a of keys){section(payName(a)+' — '+txt(k.accts[a]||0));const ops=acctOps(a);if(!ops.length){line(T('لا توجد عمليات','No entries'),'')}await entries(ops)}
   return pages}
@@ -640,7 +649,7 @@ document.addEventListener('click',async e=>{
  else if(w==='nopic'){pending=null;showPhoto(null);$('#pic').value=''}
  else if(w==='copysplit')copySplit();
  else if(w==='recsplit'){const c=calc(),pf=shareProfit(c),r=shareCalc(pf);if(r.warns.length||!(pf>0)||r.total<=0)return;splitRecForm(r)}
- else if(w==='pdfacc'||w==='pdflog'){toast(T('نجهز الملف...','Preparing...'));try{download('daftar-'+(w==='pdfacc'?'accounts':'log')+'-'+today()+'.pdf',makePDF(await reportPages({kind:w==='pdfacc'?'accounts':'log'})))}catch(x){await ask(T('تعذر صنع الملف','Could not make the file'),T('حسناً','OK'),T('إغلاق','Close'))}}
+ else if(w==='pdfacc'||w==='pdflog'||w==='pdfone'){toast(T('نجهز الملف...','Preparing...'));try{download('daftar-'+(w==='pdflog'?'log':'accounts'+(w==='pdfone'?'-'+d.k.replace(/[^\w-]/g,''):''))+'-'+today()+'.pdf',makePDF(await reportPages({kind:w==='pdflog'?'log':'accounts',only:w==='pdfone'?d.k:null})))}catch(x){await ask(T('تعذر صنع الملف','Could not make the file'),T('حسناً','OK'),T('إغلاق','Close'))}}
  else if(w==='pdf'){toast(T('نجهز الملف...','Preparing...'));try{download('daftar-'+today()+'.pdf',makePDF(await reportPages()))}catch(x){await ask(T('تعذر صنع الملف','Could not make the file'),T('حسناً','OK'),T('إغلاق','Close'))}}
  else if(w==='backup')download('daftar-backup-'+today()+'.json',new Blob([JSON.stringify({...S,photos:PHOTOS})],{type:'application/json'}));
  else if(w==='restore')$('#file').click();
@@ -669,7 +678,7 @@ function fitAll(){document.querySelectorAll(FITQ).forEach(el=>{el.style.fontSize
 {let q=0;new MutationObserver(()=>{cancelAnimationFrame(q);q=requestAnimationFrame(fitAll)}).observe(document.body,{childList:true,subtree:true})}
 window.addEventListener('resize',fitAll);
 (()=>{const P=$('#panel');let y0=null,dy=0,on=false;
- P.addEventListener('touchstart',e=>{if(P.scrollTop<=0&&e.touches.length===1){y0=e.touches[0].clientY;dy=0;on=false}else y0=null},{passive:true});
+ P.addEventListener('touchstart',e=>{if(P.scrollTop<=0&&e.touches.length===1&&!(e.target.closest&&e.target.closest('.clist,.ddm'))){y0=e.touches[0].clientY;dy=0;on=false}else y0=null},{passive:true});
  P.addEventListener('touchmove',e=>{if(y0===null)return;dy=e.touches[0].clientY-y0;if(dy>8&&P.scrollTop<=0){on=true;P.style.transition='none';P.style.transform='translateY('+dy+'px)';if(e.cancelable)e.preventDefault()}else if(dy<0&&!on)y0=null},{passive:false});
  P.addEventListener('touchend',()=>{if(y0===null)return;const go=on&&dy>100;P.style.transition='transform .2s';P.style.transform='';if(go)shut();y0=null;on=false;dy=0})})();
 /* ---------- cloud ---------- */
