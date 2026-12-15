@@ -20,10 +20,10 @@
 body{font-family:-apple-system,"Segoe UI",Tahoma,"Noto Naskh Arabic",sans-serif;background:var(--paper);color:var(--ink);font-size:16px;line-height:1.6}
 main{max-width:620px;margin:auto;padding:12px 14px 110px}
 body{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;touch-action:manipulation}input,textarea{-webkit-user-select:text;user-select:text}
-fieldset{border:0;padding:0;margin:0;min-width:0}fieldset:disabled input{background:#f3eee1;color:var(--ink);-webkit-text-fill-color:var(--ink);opacity:1}fieldset:disabled .chip{opacity:.9}fieldset:disabled .pickbtn{opacity:.9}
-button,input{font:inherit;color:inherit}button{cursor:pointer;border:0;background:none}
-input{width:100%;min-width:0;padding:12px 13px;border:1px solid var(--line);border-radius:14px;background:#fff;font-size:16px;outline:none}
-input:focus{border-color:var(--gold)}
+fieldset{border:0;padding:0;margin:0;min-width:0}fieldset:disabled input,fieldset:disabled textarea{background:#f3eee1;color:var(--ink);-webkit-text-fill-color:var(--ink);opacity:1}fieldset:disabled .chip{opacity:.9}fieldset:disabled .pickbtn{opacity:.9}
+button,input,textarea{font:inherit;color:inherit}button{cursor:pointer;border:0;background:none}
+input,textarea{width:100%;min-width:0;padding:12px 13px;border:1px solid var(--line);border-radius:14px;background:#fff;font-size:16px;outline:none}
+input:focus,textarea:focus{border-color:var(--gold)}textarea{resize:none;display:block;line-height:1.55;overflow:hidden}
 input[type=date]{-webkit-appearance:none;appearance:none;display:block;height:48px}
 label{display:block;font-size:14px;color:var(--mute);margin:14px 3px 5px}
 h2{font-size:15px;margin:22px 3px 9px}
@@ -33,8 +33,8 @@ svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.8;stroke
 .hd small{display:block;color:var(--mute);font-size:12px}.hd h1{font-size:28px;line-height:1.2}
 .round{width:40px;height:40px;border-radius:50%;background:var(--card);border:1px solid var(--line);display:flex;align-items:center;justify-content:center}
 .pill{border:1px solid var(--line);background:var(--card);border-radius:20px;padding:6px 14px;font-size:13px}
-.tabs{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:3px;background:#ece4d2;border-radius:16px;padding:4px;position:sticky;top:6px;z-index:3;margin-bottom:14px}
-.tabs button{padding:8px 0;border-radius:12px;font-size:11.5px;color:var(--mute);white-space:nowrap}
+.tabs{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:3px;background:#ece4d2;border-radius:16px;padding:4px;position:sticky;top:6px;z-index:3;margin-bottom:14px}
+.tabs button{padding:8px 0;border-radius:12px;font-size:10.5px;color:var(--mute);white-space:nowrap}
 .tabs button.on{background:var(--ink);color:#fff;font-weight:700}
 .card{background:var(--card);border:1px solid var(--line);border-inline-start:4px solid var(--gold);border-radius:18px;padding:14px;margin-bottom:12px}
 .card h3{font-size:15px;margin-bottom:8px;display:flex;justify-content:space-between;gap:8px}.card h3 small{color:var(--mute);font-weight:400;font-size:12px}
@@ -105,7 +105,7 @@ main{padding-top:calc(12px + env(safe-area-inset-top))!important}
 #panel{max-height:calc(100dvh - env(safe-area-inset-top) - 28px)!important;font-size:15px}
 #panel .head{position:sticky;top:-16px;z-index:3;background:var(--paper);margin:-16px -16px 8px;padding:16px 16px 8px}
 #panel .btn{padding:11px 14px!important;font-size:15px!important}
-#panel input,#panel select{padding:10px 12px!important}
+#panel input,#panel select,#panel textarea{padding:10px 12px!important}
 #panel .chip{padding:6px 12px!important;font-size:13.5px!important}
 #panel .entry{padding:8px 10px!important}
 .clist,.ddm{overscroll-behavior:contain;touch-action:pan-y;-webkit-overflow-scrolling:touch}.copt{min-height:44px}
@@ -123,7 +123,7 @@ main{padding-top:calc(12px + env(safe-area-inset-top))!important}
 const KEY='daftar-sharika-v3';
 const ICON={in:'M12 4v13M6 11l6 6 6-6M5 21h14',out:'M12 20V7M6 13l6-6 6 6M5 3h14',cap:'M9 11a3.5 3.5 0 100-7 3.5 3.5 0 000 7zM2 20c0-4 3-6 7-6s7 2 7 6M17 5a3 3 0 010 6M18 14c2.5.5 4 2.5 4 6',split:'M12 3v9l6 4M12 21a9 9 0 100-18 9 9 0 000 18z',goal:'M12 21a9 9 0 100-18 9 9 0 000 18zM12 16a4 4 0 100-8 4 4 0 000 8zM12 12h.01',repay:'M4 8h15l-4-4M20 16H5l4 4',photo:'M3 7h4l2-3h6l2 3h4v13H3zM12 17a4 4 0 100-8 4 4 0 000 8z',gear:'M4 7h10M18 7h2M4 17h2M10 17h10M16 5v4M8 15v4',prev:'M15 6l-6 6 6 6',next:'M9 6l6 6-6 6'};
 const ic=n=>`<svg viewBox="0 0 24 24"><path d="${ICON[n]}"/></svg>`;
-const fresh=()=>({seq:1,partners:[],ops:[],goals:[],debts:[],cats:[],limit:0,demoAsked:false,itypes:['طباعة','صور شخصية','طلب شهادات','طلب دعوات'],payCustom:[],payHide:[],share:{cap:60,mode:0,part:20,profit:'',acct:'cash'},cur:'new'});
+const fresh=()=>({seq:1,partners:[],ops:[],goals:[],debts:[],notes:[],cats:[],limit:0,demoAsked:false,itypes:['طباعة','صور شخصية','طلب شهادات','طلب دعوات'],payCustom:[],payHide:[],share:{cap:60,mode:0,part:20,profit:'',acct:'cash'},cur:'new'});
 try{if(localStorage.getItem('daftar-clean')!=='18'){localStorage.removeItem('daftar-sharika-v3');localStorage.removeItem('daftar-rev');localStorage.removeItem('daftar-base');localStorage.setItem('daftar-clean','18')}}catch(e){}
 let FB=null,USER=null,REV=Number((()=>{try{return localStorage.getItem('daftar-rev')}catch(e){}})())||0,BASE=(()=>{try{return localStorage.getItem('daftar-base')}catch(e){}})()||null,dirty=false,pushT=0,SYNC='off',unsub=null,adopting=false,gview='login';
 let S=fresh(),PHOTOS={},db=null,storageOK=true,fresh_=true;
@@ -232,7 +232,7 @@ const hay=o=>{const m=meta(o);return norm([m.title,...m.subs,m.amt/100/FX()].joi
 
 /* ---------- pages ---------- */
 let tab='home';const F2={sub:'now',q:''};const F={q:'',type:'',cat:'',month:today().slice(0,7)};
-const TABS=[['home','الرئيسية','Overview'],['log','السجل','List'],['acc','الحسابات','Accounts'],['debt','الديون','Debts'],['ppl','الشركاء','Partners'],['share','القسمة','Share'],['goals','الأهداف','Goals']];
+const TABS=[['home','الرئيسية','Overview'],['log','السجل','List'],['acc','الحسابات','Accounts'],['debt','الديون','Debts'],['ppl','الشركاء','Partners'],['share','القسمة','Share'],['goals','الأهداف','Goals'],['notes','ملاحظات','Notes']];
 function bars(items,total,cls=''){return items.map(([n,v])=>`<div class="brow"><div><span>${esc(n)}</span><b>${money(v)}</b></div><div class="bar ${cls}"><i style="width:${total?Math.max(3,v/total*100):0}%"></i></div></div>`).join('')}
 function home(c){
  const m=today().slice(0,7),ms=mstats(m),cats={};
@@ -320,6 +320,38 @@ function dpayForm(did,pid){const d=S.debts.find(x=>x.id===did);if(!d)return;cons
   if(a>l&&!await sure(T('المبلغ أكبر من الباقي.','This is more than what is left.')))return false;
   d.pays=d.pays||[];if(old)Object.assign(old,{amount:a,date:f.date,note:f.note.trim(),acct:f.acct});else d.pays.push({id:uid(),amount:a,date:f.date,note:f.note.trim(),acct:f.acct});setTimeout(()=>debtView(did),60)},
  old&&(()=>{d.pays=d.pays.filter(p=>p.id!==old.id);setTimeout(()=>debtView(did),60)}))}
+let ND={t:'',p:''};
+const nopen=()=>S.notes.filter(n=>!n.done),ndone=()=>S.notes.filter(n=>n.done);
+function nrow(n){return `<div class="entry" style="${n.done?'opacity:.6':''}"><button type="button" class="pill" data-ntog="${n.id}" style="min-width:42px;font-size:18px;line-height:1">${n.done?'✓':'○'}</button><button type="button" data-nt="${n.id}" style="flex:1;min-width:0;text-align:start"><b style="display:block;white-space:pre-wrap;word-break:break-word;${n.done?'text-decoration:line-through':''}">${esc(n.text)}</b><small style="color:var(--mute)"><bdi dir="ltr">${n.date}</bdi></small></button>${n.price>0?`<span class="amt">${money(n.price)}</span>`:''}</div>`}
+const growAll=()=>document.querySelectorAll('textarea').forEach(t=>{t.style.height='auto';t.style.height=t.scrollHeight+2+'px'});
+function notesHTML(){
+ const o=nopen(),d=ndone(),tot=sum(o.map(n=>n.price||0));
+ return `<div class="hero"><div class="two" style="gap:8px"><div class="mini" style="background:#ffffff30;border-color:#ffffff30;color:#fff"><small style="color:#fffc">${T('لم يتم','To do')}</small><b>${o.length}</b></div><div class="mini" style="background:#ffffff12;border-color:#ffffff30;color:#fff"><small style="color:#fffc">${T('مجموع ما نريد شراءه','Total to buy')}</small><b>${money(tot)}</b></div></div></div>
+ <textarea id="nt" rows="3" placeholder="${T('اكتبوا ما تريدون... مثال: أشتري ورق فوتو','Write what you need... e.g. buy photo paper')}">${esc(ND.t)}</textarea>
+ <div style="height:8px"></div><input id="np" inputmode="decimal" autocomplete="off" placeholder="${T('السعر (اختياري)','Price (optional)')}" value="${esc(ND.p)}">
+ <div style="height:8px"></div><button class="btn" data-do="addnote" style="margin:0">${T('إضافة','Add')}</button>
+ <h2 style="margin-top:14px">${T('لم يتم','To do')} (${o.length})</h2>${o.slice().reverse().map(nrow).join('')||`<div class="empty">${T('لا شيء الآن','Nothing yet')}</div>`}
+ ${d.length?`<h2 style="margin-top:14px">${T('تم','Done')} (${d.length})</h2>${d.slice().reverse().map(nrow).join('')}`:''}`}
+function addNote(){const t=(ND.t||'').trim();if(!t)return toast(T('اكتبوا الملاحظة أولاً','Write the note first'));const p=(ND.p||'').trim()?cents(ND.p):0;if(!(p>=0))return toast(bad());
+ S.notes.push({id:uid(),text:t,price:p,done:false,date:today()});ND={t:'',p:''};save();render()}
+function noteForm(n){setTimeout(growAll,40);
+ form(head(T('ملاحظة','Note'))+`<label>${T('الملاحظة','Note')}</label><textarea name="text" rows="4">${esc(n.text)}</textarea>`+field(T('السعر (اختياري)','Price (optional)'),'price',n.price>0?val(n.price):'',dec)+`<label>${T('الحالة','Status')}</label>${seg('done',[['0',T('لم يتم','To do')],['1',T('تم','Done')]],n.done?'1':'0')}`,
+ d=>{const t=d.text.trim();if(!t)return err(T('اكتبوا الملاحظة','Write the note'));const p=d.price.trim()?cents(d.price):0;if(!(p>=0))return err(bad());Object.assign(n,{text:t,price:p,done:d.done==='1'})},
+ ()=>{S.notes=S.notes.filter(x=>x.id!==n.id)})}
+
+function payUsed(k){return S.ops.filter(o=>[o.pay,o.acct,o.a1,o.a2].includes(k)).length+S.debts.reduce((a,d)=>a+(d.pays||[]).filter(p=>p.acct===k).length,0)+(S.share.acct===k?1:0)}
+function renamePay(a,b){for(const o of S.ops)for(const f of['pay','acct','a1','a2'])if(o[f]===a)o[f]=b;for(const d of S.debts)for(const p of d.pays||[])if(p.acct===a)p.acct=b;if(S.share.acct===a)S.share.acct=b;S.payCustom=S.payCustom.filter(x=>x!==a);if(!payKeys().includes(b))S.payCustom.push(b)}
+function payOpts(n){const hid=S.payHide.includes(n);
+ openSheet(head(esc(n))+`<div class="note" style="display:block">${payUsed(n)?T('عدد العمليات فيها: ','Entries using it: ')+payUsed(n):T('لا عمليات فيها.','No entries use it.')}</div><button class="btn alt" data-payhide="${esc(n)}">${hid?T('إظهارها','Show it'):T('إخفاؤها','Hide it')}</button><button class="btn alt" data-payedit="${esc(n)}">${T('تعديل الاسم','Edit the name')}</button><button class="btn del" data-paydel="${esc(n)}">${T('حذف','Delete')}</button>`)}
+function payEditForm(n){
+ form(head(T('تعديل الاسم','Edit the name'))+field(T('الاسم','Name'),'name',n),
+ d=>{const m=(d.name||'').trim();if(!m)return err(T('اكتبوا الاسم','Enter a name'));if(m===n){setTimeout(payForm,60);return}
+  if(payKeys().some(k=>norm(k)===norm(m))||PAYS.some(p=>norm(p[1])===norm(m)||norm(p[2])===norm(m)))return err(T('هذا الاسم موجود','That name already exists'));
+  const h=S.payHide.includes(n);S.payHide=S.payHide.filter(x=>x!==n);renamePay(n,m);if(h)S.payHide.push(m);setTimeout(payForm,60)})}
+function payDelForm(n){const u=payUsed(n);
+ if(!u){ask(T('حذف «'+n+'»؟','Delete "'+n+'"?'),T('حذف','Delete'),T('لا','No')).then(ok=>{if(!ok)return;S.payCustom=S.payCustom.filter(x=>x!==n);S.payHide=S.payHide.filter(x=>x!==n);save();shut();render();payForm()});return}
+ form(head(T('حذف «','Delete "')+esc(n)+T('»','"'))+`<div class="note" style="display:block">${T('فيها '+u+' عملية. ننقلها إلى حساب آخر ثم نحذفها.','It has '+u+' entries. They will move to another account, then it is deleted.')}</div><label>${T('ننقلها إلى','Move them to')}</label>${accSeg('acct','cash')}`,
+ d=>{const to=d.acct;if(!to||to===n)return err(T('اختاروا حساباً آخر','Choose a different account'));renamePay(n,to);S.payHide=S.payHide.filter(x=>x!==n);setTimeout(payForm,60)})}
 function pplHTML(c){
  return `<div class="card"><h3>${T('رأس المال','Capital')}</h3>${[[T('ما وضعه الشركاء','Put in by partners'),c.capIn],[T('اشترينا منه','Spent from it'),c.buyCap],[T('رجع إليه من مواد الطلبات','Back from order materials'),c.costBack]].filter((x,i)=>i<2||x[1]).map(([t,v])=>`<div class="head" style="padding:3px 0"><span>${t}</span><span>${money(v)}</span></div>`).join('')}<div class="head" style="padding:6px 0 0;font-weight:700;font-size:18px"><span>${T('الباقي','Left')}</span><span>${money(c.capital)}</span></div></div>
  <h2>${T('الشركاء','Partners')} (${S.partners.length})</h2>
@@ -373,9 +405,9 @@ function render(){
  const c=calc();
  let h=`<div class="hd"><div><small>${T('أين ذهب المال؟','Where did the money go?')}</small><h1 class="serif">${T('دفتر مالي','Money')}</h1></div><div class="chips" style="flex-wrap:nowrap"><button class="pill" data-do="lang">${T('English','العربية')}</button><button class="round" data-do="settings" aria-label="settings">${ic('gear')}</button></div></div>
  <div class="tabs">${TABS.map(([k,a,e])=>`<button data-tab="${k}" class="${tab===k?'on':''}">${T(a,e)}</button>`).join('')}</div>`;
- h+=tab==='home'?home(c):tab==='log'?logHTML():tab==='acc'?accHTML(c):tab==='debt'?debtsHTML():tab==='ppl'?pplHTML(c):tab==='share'?shareHTML(c):goalsHTML(c);
- $('#view').innerHTML=h;if(tab==='log')drawLog();if(tab==='share')drawShare();if(tab==='acc')drawAcc();if(tab==='debt')drawDebts();
- $('#fab').style.display=tab==='goals'||tab==='share'||tab==='debt'?'none':'flex'}
+ h+=tab==='home'?home(c):tab==='log'?logHTML():tab==='acc'?accHTML(c):tab==='debt'?debtsHTML():tab==='ppl'?pplHTML(c):tab==='share'?shareHTML(c):tab==='notes'?notesHTML():goalsHTML(c);
+ $('#view').innerHTML=h;setTimeout(growAll,0);if(tab==='log')drawLog();if(tab==='share')drawShare();if(tab==='acc')drawAcc();if(tab==='debt')drawDebts();
+ $('#fab').style.display=tab==='goals'||tab==='share'||tab==='debt'||tab==='notes'?'none':'flex'}
 
 /* ---------- windows ---------- */
 function openSheet(html){$('#panel').innerHTML=html;$('#sheet').classList.add('open');document.body.classList.add('lock');$('#panel').scrollTop=0}
@@ -555,8 +587,8 @@ function moveForm(old,pre){const c=calc();
   if(a>had&&!await sure(T('الحساب لا يحتوي هذا المبلغ متاحاً (جزء منه محجوز للأهداف).','The account does not have that much available (part is reserved for goals).')))return false;
   put({id:old?old.id:uid(),type:'move',a1:d.a1,a2:d.a2,amount:a,date:d.date,note:d.note.trim()},old)},remover(old))}
 function payForm(){
- const all=[...PAYS.filter(p=>p[0]!=='cash').map(p=>[p[0],T(p[1],p[2])]),...S.payCustom.map(n=>[n,n])];
- form(head(T('طرق الدفع','Payment methods'))+`<div class="note tip" style="display:block">${T('الطرق المضيئة تظهر عند التسجيل. اضغطوا على طريقة لإخفائها أو إظهارها، ويمكن إضافة طريقة جديدة تظهر بعدها دائماً.','Highlighted methods show when you record. Tap one to hide or show it, or add a new one below.')}</div><div class="chips" style="margin-top:10px">${all.map(([k,n])=>`<button type="button" class="chip ${S.payHide.includes(k)?'':'on'}" data-paytog="${esc(k)}">${esc(n)}</button>`).join('')}</div>`+field(T('إضافة طريقة جديدة','Add a new method'),'newpay'),
+ const all=[...PAYS.filter(p=>p[0]!=='cash').map(p=>[p[0],T(p[1],p[2]),0]),...S.payCustom.map(n=>[n,n,1])];
+ form(head(T('طرق الدفع','Payment methods'))+`<div class="note tip" style="display:block">${T('الطرق المضيئة تظهر عند التسجيل. اضغطوا على طريقة لإخفائها أو إظهارها. التي عليها ⋯ أضفتموها أنتم: اضغطوا عليها للإخفاء أو التعديل أو الحذف. ويمكن إضافة طريقة جديدة بالأسفل.','Highlighted methods show when you record. Tap one to hide or show it. The ones with ⋯ are yours: tap to hide, edit or delete.')}</div><div class="chips" style="margin-top:10px">${all.map(([k,n,c])=>`<button type="button" class="chip ${S.payHide.includes(k)?'':'on'}" ${c?'data-paycustom':'data-paytog'}="${esc(k)}">${esc(n)}${c?' ⋯':''}</button>`).join('')}</div>`+field(T('إضافة طريقة جديدة','Add a new method'),'newpay'),
  d=>{const n=(d.newpay||'').trim();if(n){if(!payKeys().includes(n))S.payCustom.push(n);S.payHide=S.payHide.filter(x=>x!==n)}})}
 function secHTML(title,ops,cls,sign,tot){return `<div class="head" style="margin:16px 3px 8px"><b>${title}</b><b class="${cls}">${sign} ${money(tot)}</b></div>`+(ops.length?sorted(ops).map(row).join(''):`<div class="empty" style="padding:10px">${T('لا شيء','Nothing')}</div>`)}
 function bigRes(label,v){return `<div class="hero" style="margin-top:14px"><small>${label}</small><div class="big serif">${money(v)}</div></div>`}
@@ -677,6 +709,12 @@ document.addEventListener('click',async e=>{
  else if(d.pickadd!==undefined){const n=d.pickadd;if(!payKeys().includes(n))S.payCustom.push(n);S.payHide=S.payHide.filter(x=>x!==n);save();setPick(n)}
  else if(d.pickclose!==undefined)$('#pick').classList.remove('open');
  else if(d.shacct!==undefined){S.share.acct=d.shacct;save();render()}
+ else if(d.paycustom!==undefined){payOpts(d.paycustom)}
+ else if(d.payhide!==undefined){const i=S.payHide.indexOf(d.payhide);if(i<0)S.payHide.push(d.payhide);else S.payHide.splice(i,1);save();payForm()}
+ else if(d.payedit!==undefined){payEditForm(d.payedit)}
+ else if(d.paydel!==undefined){payDelForm(d.paydel)}
+ else if(d.ntog!==undefined){const n=S.notes.find(x=>x.id===d.ntog);if(n){n.done=!n.done;save();render()}}
+ else if(d.nt!==undefined){const n=S.notes.find(x=>x.id===d.nt);if(n)noteForm(n)}
  else if(d.paytog!==undefined){const i=S.payHide.indexOf(d.paytog);if(i<0)S.payHide.push(d.paytog);else S.payHide.splice(i,1);b.classList.toggle('on',i>=0);save()}
  else if(d.seg!==undefined){const g=b.parentElement;g.querySelectorAll('.chip').forEach(x=>x.classList.toggle('on',x===b));g.querySelector('input').value=d.seg;applyWhen();const ff=$('#f');if(ff&&ff.dataset.fresh&&g.querySelector('input').name==='cat'){const dv=d.seg==='tools'?'capital':'profit',fi=ff.elements.from;if(fi.value==='capital'||fi.value==='profit'){fi.value=dv;fi.parentElement.querySelectorAll('.chip').forEach(x=>x.classList.toggle('on',x.dataset.seg===dv))}}}
  else if(d.ftype!==undefined){F.type=d.ftype;F.cat='';render()}
@@ -692,7 +730,7 @@ document.addEventListener('click',async e=>{
  else if(w==='lang'){LANG=LANG==='ar'?'en':'ar';try{localStorage.setItem('daftar-lang',LANG)}catch(x){}render()}
  else if(w==='adddemo'){addDemo();shut();render();toast(T('أضفنا أمثلة','Samples added'))}
  else if(w==='cleardemo'){if(await ask(T('نمسح كل الأمثلة التجريبية فقط، وتبقى بياناتك الحقيقية. هل نكمل؟','Only the sample entries will be removed; your real data stays. Continue?'),T('نعم، امسح','Clear'))){S.ops=S.ops.filter(o=>!o.demo);S.goals=S.goals.filter(g=>!g.demo);save();shut();render();toast(T('تم المسح','Cleared'))}}
- else if(w==='settings')settings();else if(w==='paysettings')payForm();else if(w==='move')moveForm();else if(w==='limit')limitForm();
+ else if(w==='addnote')addNote();else if(w==='settings')settings();else if(w==='paysettings')payForm();else if(w==='move')moveForm();else if(w==='limit')limitForm();
  else if(w==='nopic'){pending=null;showPhoto(null);$('#pic').value=''}
  else if(w==='copysplit')copySplit();
  else if(w==='recsplit'){const c=calc(),pf=shareProfit(c),r=shareCalc(pf);if(r.warns.length||!(pf>0)||r.total<=0)return;splitRecForm(r)}
@@ -704,7 +742,7 @@ document.addEventListener('click',async e=>{
  else if(d.mode!==undefined){S.share.mode=+d.mode;save();render()}
  else if(d.capp){S.share.cap=+d.capp;save();render()}
 });
-document.addEventListener('input',e=>{const t=e.target;if(t.dataset&&t.dataset.dq!==undefined){F3.q=t.value;drawDebts();return}
+document.addEventListener('input',e=>{const t=e.target;if(t.tagName==='TEXTAREA'){t.style.height='auto';t.style.height=t.scrollHeight+2+'px';if(t.id==='nt')ND.t=t.value}if(t.id==='np')ND.p=t.value;if(t.dataset&&t.dataset.dq!==undefined){F3.q=t.value;drawDebts();return}
  if(t.dataset.combo)comboShow(t,false);
  else if(t.dataset.aq!==undefined){F2.q=t.value;drawAcc()}
  else if(t.dataset.q!==undefined){F.q=t.value;drawLog()}
@@ -715,9 +753,9 @@ document.addEventListener('change',async e=>{const t=e.target;
  if(t.id==='pic'&&t.files[0]){const f=$('#f');busy=true;try{const s=await shrink(t.files[0]);if($('#f')===f){pending=s;showPhoto(s)}}catch(x){err(T('تعذرت قراءة الصورة','Could not read the photo'))}busy=false}
  else if(t.id==='file'&&t.files[0]){try{const d=JSON.parse(await t.files[0].text());if(!good(d))throw 0;
    if(await ask(T('ستحل هذه النسخة محل كل البيانات الحالية. هل نكمل؟','This copy will replace all current data. Continue?'),T('نعم، استرجع','Restore'))){Object.keys(PHOTOS).forEach(k=>putPhoto(k,null));for(const [k,v] of Object.entries(d.photos||{}))if(okId(k)&&/^data:image\/jpeg;base64,[A-Za-z0-9+\/=]+$/.test(v))putPhoto(k,v);delete d.photos;
-    S=Object.assign(fresh(),{seq:Number(d.seq)||1,limit:Number(d.limit)||0,itypes:Array.isArray(d.itypes)&&d.itypes.length?d.itypes.map(String):fresh().itypes,payCustom:Array.isArray(d.payCustom)?d.payCustom.map(String):[],payHide:Array.isArray(d.payHide)?d.payHide.map(String):[],cats:Array.isArray(d.cats)?d.cats.map(String):[],goals:(d.goals||[]).map(g=>({id:g.id,name:String(g.name),target:Number(g.target)||0,demo:g.demo?1:0})),partners:d.partners.map(p=>({id:p.id,name:p.name,works:p.works!==false,orders:Number(p.orders)||0})),debts:(Array.isArray(d.debts)?d.debts:[]).filter(x=>x&&okId(x.id)).map(x=>({id:x.id,dir:x.dir==='due'?'due':'owe',name:String(x.name||''),phone:String(x.phone||''),amount:Number(x.amount)||0,date:/^\d{4}-\d\d-\d\d$/.test(x.date)?x.date:today(),note:String(x.note||''),pays:(Array.isArray(x.pays)?x.pays:[]).filter(p=>p&&okId(p.id)).map(p=>({id:p.id,amount:Number(p.amount)||0,date:/^\d{4}-\d\d-\d\d$/.test(p.date)?p.date:today(),note:String(p.note||''),acct:p.acct?String(p.acct):''}))})),ops:d.ops,share:Object.assign(fresh().share,d.share||{})});save();shut();render();toast(T('تم الاسترجاع','Restored'))}}catch(x){await ask(T('هذا الملف ليس نسخة صحيحة','Not a valid copy'),T('حسناً','OK'),T('إغلاق','Close'))}t.value=''}});
+    S=Object.assign(fresh(),{seq:Number(d.seq)||1,limit:Number(d.limit)||0,itypes:Array.isArray(d.itypes)&&d.itypes.length?d.itypes.map(String):fresh().itypes,payCustom:Array.isArray(d.payCustom)?d.payCustom.map(String):[],payHide:Array.isArray(d.payHide)?d.payHide.map(String):[],cats:Array.isArray(d.cats)?d.cats.map(String):[],goals:(d.goals||[]).map(g=>({id:g.id,name:String(g.name),target:Number(g.target)||0,demo:g.demo?1:0})),partners:d.partners.map(p=>({id:p.id,name:p.name,works:p.works!==false,orders:Number(p.orders)||0})),debts:(Array.isArray(d.debts)?d.debts:[]).filter(x=>x&&okId(x.id)).map(x=>({id:x.id,dir:x.dir==='due'?'due':'owe',name:String(x.name||''),phone:String(x.phone||''),amount:Number(x.amount)||0,date:/^\d{4}-\d\d-\d\d$/.test(x.date)?x.date:today(),note:String(x.note||''),pays:(Array.isArray(x.pays)?x.pays:[]).filter(p=>p&&okId(p.id)).map(p=>({id:p.id,amount:Number(p.amount)||0,date:/^\d{4}-\d\d-\d\d$/.test(p.date)?p.date:today(),note:String(p.note||''),acct:p.acct?String(p.acct):''}))})),notes:(Array.isArray(d.notes)?d.notes:[]).filter(x=>x&&okId(x.id)).map(x=>({id:x.id,text:String(x.text||''),price:Number(x.price)||0,done:!!x.done,date:/^\d{4}-\d\d-\d\d$/.test(x.date)?x.date:today()})),ops:d.ops,share:Object.assign(fresh().share,d.share||{})});save();shut();render();toast(T('تم الاسترجاع','Restored'))}}catch(x){await ask(T('هذا الملف ليس نسخة صحيحة','Not a valid copy'),T('حسناً','OK'),T('إغلاق','Close'))}t.value=''}});
 S.ops.forEach(o=>{if(o.type==='in'&&/^s\d+$/.test(o.svc||''))o.svc=''});if(!Array.isArray(S.itypes))S.itypes=fresh().itypes;if(!Array.isArray(S.payCustom))S.payCustom=[];if(!Array.isArray(S.payHide))S.payHide=[];
-if(!Array.isArray(S.debts))S.debts=[];
+if(!Array.isArray(S.debts))S.debts=[];if(!Array.isArray(S.notes))S.notes=[];
 S.demoAsked=true;
 openDB().then(()=>{if(!db)storageOK=false;render()});
 render();
@@ -755,7 +793,7 @@ function startSync(){stopSync();unsub=FB.onSnapshot(dref(),snap=>{
   if(snap.metadata.hasPendingWrites)return;const d=snap.data();
   if(d.rev>REV){if(dirty)pushNow();else adopt(d.data,d.rev)}else if(dirty)pushNow();else setSync('on')},
   e=>{if(e&&e.code==='permission-denied'){stopSync();gview='noaccess';gateDraw()}else setSync('off')})}
-function adopt(json,rev){adopting=true;try{const d=JSON.parse(json);S=Object.assign(fresh(),d);if(!Array.isArray(S.ops))S.ops=[];if(!Array.isArray(S.partners))S.partners=[];if(!Array.isArray(S.goals))S.goals=[];if(!Array.isArray(S.debts))S.debts=[];S.demoAsked=true;if(scrub(S))S.cleaned=1;fresh_=false;BASE=json;REV=rev;try{localStorage.setItem('daftar-rev',String(rev));localStorage.setItem('daftar-base',json)}catch(e){}save();render();setSync('on');if(S.cleaned){delete S.cleaned;save();pushNow&&pushNow()}}catch(e){setSync('off')}adopting=false}
+function adopt(json,rev){adopting=true;try{const d=JSON.parse(json);S=Object.assign(fresh(),d);if(!Array.isArray(S.ops))S.ops=[];if(!Array.isArray(S.partners))S.partners=[];if(!Array.isArray(S.goals))S.goals=[];if(!Array.isArray(S.debts))S.debts=[];if(!Array.isArray(S.notes))S.notes=[];S.demoAsked=true;if(scrub(S))S.cleaned=1;fresh_=false;BASE=json;REV=rev;try{localStorage.setItem('daftar-rev',String(rev));localStorage.setItem('daftar-base',json)}catch(e){}save();render();setSync('on');if(S.cleaned){delete S.cleaned;save();pushNow&&pushNow()}}catch(e){setSync('off')}adopting=false}
 function cloudDirty(){if(adopting||!USER||!FB)return;dirty=true;SYNC='saving';setSync('saving');clearTimeout(pushT);pushT=setTimeout(pushNow,900)}
 const FAKEP=['شريكة 1','شريكة 2','شريك 1','شريك 2'];
 function scrub(d){if((d.ops||[]).some(o=>o.demo)||(d.partners||[]).some(p=>FAKEP.includes(p.name))){d.ops=[];d.partners=[];d.goals=[];return true}return false}
@@ -765,7 +803,10 @@ function merge(b,r,l){const out=JSON.parse(JSON.stringify(r));const bm=new Map((
  {const bd=new Map((b.debts||[]).map(o=>[o.id,JSON.stringify(o)])),ld=new Map((l.debts||[]).map(o=>[o.id,o]));out.debts=out.debts||[];
   for(const [k,o] of ld){const j=out.debts.findIndex(x=>x.id===k);if(!bd.has(k)){if(j<0)out.debts.push(o)}else if(bd.get(k)!==JSON.stringify(o)){if(j<0)out.debts.push(o);else out.debts[j]=o}}
   for(const k of bd.keys())if(!ld.has(k))out.debts=out.debts.filter(o=>o.id!==k)}
- for(const k of Object.keys(l))if(k!=='ops'&&k!=='debts'&&JSON.stringify(l[k])!==JSON.stringify(b[k]))out[k]=l[k];
+ {const bd=new Map((b.notes||[]).map(o=>[o.id,JSON.stringify(o)])),ld=new Map((l.notes||[]).map(o=>[o.id,o]));out.notes=out.notes||[];
+  for(const [k,o] of ld){const j=out.notes.findIndex(x=>x.id===k);if(!bd.has(k)){if(j<0)out.notes.push(o)}else if(bd.get(k)!==JSON.stringify(o)){if(j<0)out.notes.push(o);else out.notes[j]=o}}
+  for(const k of bd.keys())if(!ld.has(k))out.notes=out.notes.filter(o=>o.id!==k)}
+ for(const k of Object.keys(l))if(k!=='ops'&&k!=='debts'&&k!=='notes'&&JSON.stringify(l[k])!==JSON.stringify(b[k]))out[k]=l[k];
  out.seq=Math.max(r.seq||1,l.seq||1);return out}
 async function pushNow(){if(!FB||!USER||!USER.emailVerified)return;clearTimeout(pushT);dirty=false;setSync('saving');const mine=JSON.stringify(S);
  try{const ref=dref(),res=await FB.runTransaction(FB.fs,async tx=>{const sn=await tx.get(ref);let rev=0,data=mine;if(sn.exists()){const d=sn.data();rev=d.rev||0;if(rev>REV){let b={};try{b=JSON.parse(BASE||'{}')}catch(e){}data=JSON.stringify(merge(b,JSON.parse(d.data),S))}}{const o=JSON.parse(data);if(scrub(o))data=JSON.stringify(o)}
